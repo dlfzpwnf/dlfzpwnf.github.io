@@ -1,0 +1,266 @@
+(() => {
+  "use strict";
+
+  const FADE_HOURS = 3;              // 시작 후 그라데이션이 사라지기까지 시간
+  const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
+  const KIND_LABEL = { guerrilla: "게릴라", tbd: "시간 미정" };
+
+  const $ = (sel) => document.querySelector(sel);
+  const board = $("#board");
+
+  const toH = (hhmm) => {
+    const [h, m] = hhmm.split(":").map(Number);
+    return h + m / 60;
+  };
+  // 제목+게임을 한 줄로 이어 9글자 넘으면 "…"로 줄인다 (마우스 올리면 전체). 게임 이름은 흰색 굵게
+  const MAX_CHARS = 9;
+  function titleHTML(it, clipped) {
+    const t = it.title, g = it.game;
+    // 글자 단위로 [문자, 게임여부] 배열을 만든다
+    let chars;
+    if (!g) chars = Array.from(t).map((c) => [c, false]);
+    else if (t.includes(g)) {
+      const gs = Array.from(t.slice(0, t.indexOf(g))).length, ge = gs + Array.from(g).length;
+      chars = Array.from(t).map((c, i) => [c, i >= gs && i < ge]);
+    } else chars = [...Array.from(t).map((c) => [c, false]), [" ", false], ...Array.from(g).map((c) => [c, true])];
+    let tail = "";
+    if (clipped && chars.length > MAX_CHARS) {
+      chars = chars.slice(0, MAX_CHARS);
+      while (chars.length && chars[chars.length - 1][0] === " ") chars.pop();
+      tail = "…";
+    }
+    let html = "", run = "", runG = null;
+    const flush = () => { if (run) html += runG ? `<b class="g">${esc(run)}</b>` : esc(run); run = ""; };
+    for (const [c, isG] of chars) { if (isG !== runG) { flush(); runG = isG; } run += c; }
+    flush();
+    return html + tail;
+  }
+  const fmtH = (h) => String(Math.floor(h) % 24).padStart(2, "0");
+
+  // 한국 시간 기준 현재 시각
+  function nowKST() {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hour12: false,
+    }).formatToParts(new Date());
+    const p = Object.fromEntries(parts.map((x) => [x.type, x.value]));
+    const hour = Number(p.hour) % 24;
+    return { date: `${p.year}-${p.month}-${p.day}`, h: hour + Number(p.minute) / 60, hm: `${String(hour).padStart(2, "0")}:${p.minute}` };
+  }
+
+  function addDays(iso, n) {
+    const d = new Date(iso + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  const md = (iso) => `${Number(iso.slice(5, 7))}.${Number(iso.slice(8, 10))}`;
+
+  function el(tag, cls, html) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // 표시할 시간 범위(데이터에 맞춰 자동)
+  function timeWindow(members) {
+    const starts = members.flatMap((m) => m.items.filter((i) => i.kind === "live").map((i) => toH(i.time)));
+    if (!starts.length) return [8, 26];
+    let lo = Math.max(0, Math.floor(Math.min(...starts)) - 1);
+    let hi = Math.min(28, Math.ceil(Math.max(...starts) + 3));
+    if (hi - lo < 12) hi = lo + 12;
+    return [lo, hi];
+  }
+
+  let data, win, dates, todayIdx = -1;
+
+  function render() {
+    const [lo, hi] = win;
+    const span = hi - lo;
+    const pct = (h) => ((h - lo) / span) * 100;
+    const tickStep = span > 16 ? 3 : 2;
+    const ticks = [];
+    for (let h = Math.ceil(lo / tickStep) * tickStep; h < hi; h += tickStep) if (h > lo) ticks.push(h);
+
+    board.innerHTML = "";
+
+    // 헤더 행
+    board.append(el("div", "hcell corner", `<div class="hday">&nbsp;</div><div class="ticks"></div>`));
+    dates.forEach((iso, d) => {
+      const h = el("div", "hcell" + (d % 2 ? " alt" : "") + (d === todayIdx ? " today" : ""));
+      h.dataset.day = d;
+      h.innerHTML = `<span class="hday">${DAYS[d]}</span><span class="hdate">${md(iso)}</span>
+        <div class="ticks">${ticks.map((t) => `<span style="left:${pct(t)}%">${fmtH(t)}</span>`).join("")}</div>`;
+      board.append(h);
+    });
+
+    const gridLines = ticks.map((t) => `<i style="left:${pct(t)}%"></i>`).join("");
+
+    data.members.forEach((m) => {
+      const who = el("div", "who");
+      who.style.setProperty("--c", m.color);
+      who.dataset.id = m.id;
+      who.tabIndex = 0;
+      who.setAttribute("role", "button");
+      who.setAttribute("aria-label", `${m.name} 스케줄만 보기`);
+      who.innerHTML = `
+        <div class="ava">
+          <img src="img/${m.id}.webp" alt="" loading="lazy">
+          <a class="go" href="${esc(m.x)}" target="_blank" rel="noopener" aria-label="${esc(m.name)} X(트위터) 바로가기">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.2h1.7L7.4 4.73H5.58l11.09 14.47Z"/></svg>X
+          </a>
+        </div>
+        <div class="name">${esc(m.name)}</div>`;
+      board.append(who);
+
+      for (let d = 0; d < 7; d++) {
+        const cell = el("div", "cell" + (d % 2 ? " alt" : "") + (d === todayIdx ? " today" : ""));
+        cell.style.setProperty("--c", m.color);
+        cell.dataset.id = m.id;
+        cell.dataset.day = d;
+        cell.append(el("div", "grid-lines", gridLines));
+
+        const items = m.items.filter((i) => i.day === d);
+        const lives = items.filter((i) => i.kind === "live").sort((a, b) => toH(a.time) - toH(b.time));
+        const pills = items.filter((i) => i.kind === "guerrilla" || i.kind === "tbd");
+        const offs = items.filter((i) => i.kind === "off");
+
+        // 가까운 시간대 방송이 겹치면 위/아래 2줄로
+        const crowded = lives.some((x, k) => k > 0 && toH(x.time) - toH(lives[k - 1].time) < FADE_HOURS);
+
+        lives.forEach((it, k) => {
+          const s = toH(it.time);
+          const next = lives[k + 1] ? toH(lives[k + 1].time) : hi;
+          const lane = crowded ? (k % 2 ? " lane-b" : " lane-a") : "";
+          const bar = el("div", "bar" + lane);
+          bar.style.left = pct(s) + "%";
+          bar.style.width = (FADE_HOURS / span) * 100 + "%";
+          cell.append(bar);
+
+          // 다음 방송 전까지만 보이고, 그날 마지막 방송은 날짜 경계를 넘어가도 그대로 오른쪽에 적는다
+          const lab = el("a", "label" + lane);
+          lab.href = m.chzzk; lab.target = "_blank"; lab.rel = "noopener";
+          lab.style.left = pct(s) + "%";
+          // 다음 날 첫 방송 글자와 겹치지 않을 만큼만 넘어간다
+          const tomorrow = m.items.filter((i) => i.day === d + 1 && i.kind === "live").map((i) => toH(i.time));
+          const room = lives[k + 1] && !crowded
+            ? next - s
+            : tomorrow.length ? (hi - s) + (Math.min(...tomorrow) - lo)
+            : (hi - s) + span * 0.45;               // 다음 날이 휴방/게릴라면 그 칸의 절반 앞까지만
+          lab.style.maxWidth = `calc(${(room / span) * 100}% - 2px)`;
+          const shortHTML = titleHTML(it, true), longHTML = titleHTML(it, false);
+          lab.innerHTML = `<span class="t">${esc(it.time)}</span><span class="s">${
+            shortHTML !== longHTML ? `<span class="cut">${shortHTML}</span><span class="long">${longHTML}</span>` : longHTML}${
+            it.sub || it.note ? `<span class="full">${it.sub ? " · " + esc(it.sub) : ""}${it.note ? " ※ " + esc(it.note) : ""}</span>` : ""}</span>`;
+          cell.append(lab);
+        });
+
+        pills.forEach((it) => {
+          const p = el("a", "pill", `<b>${KIND_LABEL[it.kind]}</b><span>${it.title === "게릴라" ? "" : titleHTML(it, false)}${it.sub ? " · " + esc(it.sub) : ""}</span>`);
+          p.href = m.chzzk; p.target = "_blank"; p.rel = "noopener";
+          cell.append(p);
+        });
+
+        if (!lives.length && !pills.length && offs.length) {
+          const o = el("div", "off", `<span>${esc(offs[0].title)}</span>`);
+          o.tabIndex = 0;
+          cell.append(o);
+        }
+        board.append(cell);
+      }
+    });
+
+    drawNow();
+    applyFocus();
+    requestAnimationFrame(makeRoomForSpill);
+  }
+
+  // 전날 방송 글자가 넘어온 휴방 칸은, 휴방 문구를 그 글자 뒤로 밀어 겹치지 않게
+  function makeRoomForSpill() {
+    board.querySelectorAll(".off, .pill").forEach((o) => {
+      const cell = o.parentElement;
+      const prev = cell.previousElementSibling;
+      if (!prev || !prev.classList.contains("cell")) return;
+      const cellLeft = cell.getBoundingClientRect().left;
+      let spill = 0;
+      prev.querySelectorAll(".label").forEach((l) => { spill = Math.max(spill, l.getBoundingClientRect().right - cellLeft); });
+      o.style.left = spill > 0 ? spill + 8 + "px" : "";
+    });
+  }
+  addEventListener("resize", () => requestAnimationFrame(makeRoomForSpill));
+
+  // ---- 초상화 클릭 → 해당 라이버만 보기 ----
+  let focusId = null;
+  function applyFocus() {
+    board.classList.toggle("focus", !!focusId);
+    board.querySelectorAll(".who, .cell").forEach((n) => n.classList.toggle("is-focus", n.dataset.id === focusId));
+  }
+  function toggleFocus(id) {
+    focusId = focusId === id ? null : id;
+    applyFocus();
+  }
+  board.addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;             // 링크(X, 방송국)는 그대로 이동
+    const who = e.target.closest(".who");
+    if (who) toggleFocus(who.dataset.id);
+    else if (focusId && e.target.closest(".cell:not(.is-focus)")) toggleFocus(focusId); // 흐린 곳 누르면 해제
+  });
+  board.addEventListener("keydown", (e) => {
+    const who = e.target.closest(".who");
+    if (who && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleFocus(who.dataset.id); }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && focusId) toggleFocus(focusId); });
+
+  // ---- 현재 시각 하이라이트 ----
+  function drawNow() {
+    board.querySelectorAll(".nowline").forEach((n) => n.remove());
+    const now = nowKST();
+    const idx = dates.indexOf(now.date);
+    if (idx !== todayIdx) { todayIdx = idx; render(); return; }
+    $("#now").innerHTML = idx >= 0 ? `지금 <b>${DAYS[idx]} ${now.hm}</b> (한국 시간)` : `지금 ${now.date.replaceAll("-", ".")} ${now.hm} (한국 시간)`;
+    if (idx < 0) return;
+    const [lo, hi] = win;
+    let h = now.h;
+    if (h < lo && h + 24 < hi) h += 24;
+    if (h < lo || h > hi) return;
+    const left = ((h - lo) / (hi - lo)) * 100 + "%";
+    board.querySelectorAll(`.cell[data-day="${idx}"], .hcell[data-day="${idx}"] .ticks`).forEach((c) => {
+      const n = el("div", "nowline");
+      n.style.left = left;
+      c.append(n);
+    });
+  }
+
+  // ---- 시작 ----
+  fetch("data/schedule.json", { cache: "no-cache" })
+    .then((r) => r.json())
+    .then((json) => {
+      data = json;
+      win = timeWindow(data.members);
+      dates = Array.from({ length: 7 }, (_, i) => addDays(data.week.start, i));
+      $("#range").textContent = `${data.week.start.replaceAll("-", ".")} – ${md(data.week.end)}`;
+      $("#updated").textContent = `갱신 ${new Date(data.updated).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "medium", timeStyle: "short" })}`;
+      if (data.source) $("#src").href = data.source;
+
+      const today = nowKST().date;
+      todayIdx = dates.indexOf(today);
+      if (today > data.week.end) {
+        const s = $("#stale");
+        s.hidden = false;
+        s.textContent = "이번 주 스케줄이 아직 반영되지 않았어요. 지난주 스케줄을 보여주고 있어요.";
+      }
+      render();
+      // 화면이 좁아 가로 스크롤이 생기면 오늘 칸이 보이게
+      const th = board.querySelector(".hcell.today");
+      const wrap = board.parentElement;
+      if (th && wrap.scrollWidth > wrap.clientWidth) {
+        const nameW = board.querySelector(".hcell.corner").offsetWidth;
+        wrap.scrollLeft = Math.max(0, th.offsetLeft - nameW - 8);
+      }
+      setInterval(drawNow, 60 * 1000);
+    })
+    .catch((err) => {
+      board.innerHTML = `<p style="padding:24px">스케줄을 불러오지 못했어요. (${esc(err.message)})</p>`;
+    });
+})();

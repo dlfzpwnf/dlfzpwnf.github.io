@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>일루전 라이브 주간 스케줄</title>
+<meta name="description" content="일루전 라이브 라이버 14명의 주간 방송 스케줄을 한눈에 (비공식 팬메이드)">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="eyebrow">ILLUSION LIVE</span>
+    <h1>주간 방송 스케줄</h1>
+  </div>
+  <div class="meta">
+    <div id="range" class="range"></div>
+    <div id="now" class="now-label"></div>
+  </div>
+</header>
+
+<div class="legend">
+  <span class="lg"><i class="lg-bar"></i>방송 시작 → 이후는 언제 끝날지 모름</span>
+  <span class="lg"><i class="lg-pill"></i>게릴라 / 시간 미정</span>
+  <span class="lg hint">이름을 누르면 그 라이버만 · 스케줄을 누르면 방송국으로</span>
+</div>
+
+<div id="stale" class="stale" hidden></div>
+
+<main class="board-wrap">
+  <div id="board" class="board" role="table" aria-label="주간 스케줄"></div>
+</main>
+
+<footer class="foot">
+  비공식 팬메이드 페이지 · 스케줄과 이미지 출처: <a id="src" href="https://www.illusionlive.com/schedule" target="_blank" rel="noopener">일루전 라이브 공식 홈페이지</a>
+  · <span id="updated"></span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
