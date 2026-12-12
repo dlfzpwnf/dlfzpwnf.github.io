@@ -232,6 +232,53 @@
     });
   }
 
+  // ---- 화면 높이에 맞춰 줄 높이 늘리기 ----
+  function fitRows() {
+    if (!data) return;
+    const wrap = board.parentElement;
+    const fs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fs")) || 1;
+    const minH = Math.round(62 * Math.max(1, fs * 0.95));
+    const maxH = Math.round(118 * Math.max(1, fs));
+    const head = board.querySelector(".hcell")?.offsetHeight || 50;
+    let other = 0;
+    for (const el of document.body.children) if (el !== wrap && el.offsetParent !== null) other += el.offsetHeight;
+    const avail = innerHeight - other - head - 4;
+    const h = Math.max(minH, Math.min(maxH, Math.floor(avail / data.members.length)));
+    document.documentElement.style.setProperty("--row-h", h + "px");
+    requestAnimationFrame(makeRoomForSpill);
+  }
+  addEventListener("resize", fitRows);
+
+  // ---- 글자 크기 ----
+  const FS_STEPS = [0.85, 1, 1.15, 1.3, 1.5];
+  function setFs(v) {
+    document.documentElement.style.setProperty("--fs", v);
+    localStorage.setItem("fs", v);
+    $("#fs-now").textContent = Math.round(v * 100) + "%";
+    $("#fs-down").disabled = v <= FS_STEPS[0];
+    $("#fs-up").disabled = v >= FS_STEPS[FS_STEPS.length - 1];
+    fitRows();
+  }
+  const curFs = () => parseFloat(localStorage.getItem("fs")) || 1;
+  $("#fs-down").onclick = () => setFs(FS_STEPS[Math.max(0, FS_STEPS.indexOf(curFs()) - 1)] ?? 1);
+  $("#fs-up").onclick = () => setFs(FS_STEPS[Math.min(FS_STEPS.length - 1, FS_STEPS.indexOf(curFs()) + 1)] ?? 1);
+  $("#fs-now").onclick = () => setFs(1);
+
+  // ---- 화이트/다크 ----
+  const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
+  function paintThemeBtn() {
+    const dark = document.documentElement.dataset.theme !== "light";
+    $("#theme").innerHTML = dark ? `${SUN}화이트` : `${MOON}다크`;
+  }
+  $("#theme").onclick = () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("theme", next);
+    paintThemeBtn();
+  };
+  paintThemeBtn();
+
   // ---- 시작 ----
   fetch("data/schedule.json", { cache: "no-cache" })
     .then((r) => r.json())
@@ -251,6 +298,7 @@
         s.textContent = "이번 주 스케줄이 아직 반영되지 않았어요. 지난주 스케줄을 보여주고 있어요.";
       }
       render();
+      setFs(curFs());
       // 화면이 좁아 가로 스크롤이 생기면 오늘 칸이 보이게
       const th = board.querySelector(".hcell.today");
       const wrap = board.parentElement;

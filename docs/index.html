@@ -8,6 +8,15 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css">
+<script>
+  // 깜빡임 없이 저장된 테마/글자 크기 먼저 적용
+  (function () {
+    var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    document.documentElement.dataset.theme = t;
+    var fs = parseFloat(localStorage.getItem("fs")) || 1;
+    document.documentElement.style.setProperty("--fs", fs);
+  })();
+</script>
 </head>
 <body>
 <header class="top">
@@ -16,6 +25,14 @@
     <h1>주간 방송 스케줄</h1>
   </div>
   <div class="meta">
+    <div class="controls">
+      <span class="seg" role="group" aria-label="글자 크기">
+        <button id="fs-down" type="button" aria-label="글자 작게">가−</button>
+        <button id="fs-now" class="fs-now" type="button" aria-label="글자 크기 기본으로">100%</button>
+        <button id="fs-up" type="button" aria-label="글자 크게">가+</button>
+      </span>
+      <button id="theme" class="icon-btn" type="button" aria-label="화이트/다크 모드 전환"></button>
+    </div>
     <div id="range" class="range"></div>
     <div id="now" class="now-label"></div>
   </div>
