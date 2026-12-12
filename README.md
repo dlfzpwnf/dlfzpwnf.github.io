@@ -1,6 +1,6 @@
 # 일루전 라이브 주간 스케줄 (비공식)
 
-https://odq1917.github.io
+https://dlfzpwnf.github.io
 
 일루전 라이브 공식 홈페이지에 매주 올라오는 라이버 스케줄 이미지를 한 장의 주간 표로 모아 보여주는 비공식 팬메이드 페이지입니다.
 스케줄과 이미지의 출처는 [일루전 라이브 공식 홈페이지](https://www.illusionlive.com/schedule)입니다.

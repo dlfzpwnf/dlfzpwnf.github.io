@@ -1,7 +1,7 @@
 # 매주 스케줄 갱신 작업 (예약 작업이 따르는 절차)
 
 작업 폴더: `C:\Users\ODQ\Desktop\도마\illusion-schedule`
-사이트: https://odq1917.github.io (저장소 odq1917/odq1917.github.io, `docs/` 폴더가 배포됨)
+사이트: https://dlfzpwnf.github.io (저장소 dlfzpwnf/dlfzpwnf.github.io, `docs/` 폴더가 배포됨)
 
 ## 1. 새 스케줄 확인
 ```
