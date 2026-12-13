@@ -37,7 +37,7 @@ git push
 ```
 
 ## 5. 멤버 변동이 있을 때
-- 이미지 수가 바뀌었거나 모르는 이름이 나오면: https://www.illusionlive.com/talent_gallery 에서 해당 멤버의 초상화와 치지직 / X 링크를 찾는다.
+- 이미지 수가 바뀌었거나 모르는 이름이 나오면: https://www.illusionlive.com/talent_gallery 에서 해당 멤버의 초상화와 치지직 / X 링크를 찾는다. 치지직 링크는 `https://chzzk.naver.com/live/<채널ID>` 형식으로 넣는다.
 - 새 멤버: 초상화를 256x256 정사각 webp로 잘라 `docs/img/<id>.webp` 에 저장, members 에 추가 (색은 스케줄 이미지의 대표색).
 - 빠진 멤버: members 에서 제거.
 - `scripts/validate.py` 의 KNOWN 목록과 `EXTRACT_RULES.md` 멤버 목록도 같이 고친다.
