@@ -1,0 +1,746 @@
+{
+ "week": {
+  "start": "2026-12-14",
+  "end": "2026-12-20"
+ },
+ "source": "https://www.illusionlive.com/schedule",
+ "source_upload": "20261213",
+ "updated": "2026-12-14T01:12:31+09:00",
+ "members": [
+  {
+   "id": "nyaru",
+   "name": "냐루",
+   "color": "#38bdf8",
+   "chzzk": "https://chzzk.naver.com/live/a63d77c588c72b4d09f203e1bd06edaa",
+   "x": "https://twitter.com/IL_NYARU",
+   "items": [
+    {
+     "day": 0,
+     "kind": "live",
+     "time": "09:00",
+     "title": "실버팰리스 오픈런 !!!",
+     "game": "실버팰리스"
+    },
+    {
+     "day": 1,
+     "kind": "live",
+     "time": "19:00",
+     "title": "파워워시 바비팩 (진)",
+     "sub": "w. 헤라",
+     "game": "파워 워시 시뮬레이터"
+    },
+    {
+     "day": 2,
+     "kind": "live",
+     "time": "09:00",
+     "title": "study with nyaruru",
+     "sub": "노래 듣는 날"
+    },
+    {
+     "day": 3,
+     "kind": "live",
+     "time": "19:00",
+     "title": "레이싱 미소녀들과",
+     "sub": "w. 세이나 숨끼 미치르 헤라",
+     "game": "굶지마 or 덥 나이트 라이브"
+    },
+    {
+     "day": 4,
+     "kind": "live",
+     "time": "09:00",
+     "title": "림컴 5.5장 하고 고민",
+     "game": "림버스 컴퍼니"
+    },
+    {
+     "day": 5,
+     "kind": "off",
+     "title": "엄마 집"
+    },
+    {
+     "day": 6,
+     "kind": "live",
+     "time": "19:00",
+     "title": "레포무서워",
+     "sub": "w. 라리 리이 위즐 유메 후유",
+     "game": "R.E.P.O"
+    }
+   ]
+  },
+  {
+   "id": "chungyesol",
+   "name": "청예솔",
+   "color": "#d4a95c",
+   "chzzk": "https://chzzk.naver.com/live/4052512f2144699acc25cabaa6780b1e",
+   "x": "https://twitter.com/IL_ChungYesol",
+   "items": [
+    {
+     "day": 0,
+     "kind": "live",
+     "time": "07:30",
+     "title": "예솔놀이마당",
+     "game": "NowLoading"
+    },
+    {
+     "day": 1,
+     "kind": "live",
+     "time": "07:30",
+     "title": "예솔놀이마당",
+     "game": "DEATH STRANDING 2 ON THE BEACH"
+    },
+    {
+     "day": 2,
+     "kind": "live",
+     "time": "07:30",
+     "title": "예솔놀이마당",
+     "game": "PUKEY GODDESS SHOT TRICK"
+    },
+    {
+     "day": 2,
+     "kind": "live",
+     "time": "14:00",
+     "title": "오버쿡드 2",
+     "sub": "w. 사쿠땅, 제리, 진홍아씨",
+     "game": "오버쿡드 2"
+    },
+    {
+     "day": 3,
+     "kind": "live",
+     "time": "07:30",
+     "title": "썰풀이마당"
+    },
+    {
+     "day": 4,
+     "kind": "live",
+     "time": "07:30",
+     "title": "예솔놀이마당",
+     "game": "RimWorld"
+    },
+    {
+     "day": 4,
+     "kind": "live",
+     "time": "20:00",
+     "title": "EOE 따로보기!!!!"
+    },
+    {
+     "day": 5,
+     "kind": "off",
+     "title": "집무 보는 날..."
+    },
+    {
+     "day": 6,
+     "kind": "off",
+     "title": "집무 보는 날..."
+    }
+   ]
+  },
+  {
+   "id": "seomong",
+   "name": "서몽",
+   "color": "#4fbfae",
+   "chzzk": "https://chzzk.naver.com/live/7a54f99072535a6976b2a43cf5a4d26a",
+   "x": "https://twitter.com/SE0M0NG",
+   "items": [
+    {
+     "day": 0,
+     "kind": "live",
+     "time": "12:00",
+     "title": "일루전 커뮤니티를 보고 서몽능지테스트"
+    },
+    {
+     "day": 1,
+     "kind": "live",
+     "time": "12:00",
+     "title": "2시에 리이랑 협곡 가염 신난당",
+     "game": "협곡"
+    },
+    {
+     "day": 2,
+     "kind": "live",
+     "time": "12:00",
+     "title": "2026 산타몽 그리기"
+    },
+    {
+     "day": 3,
+     "kind": "live",
+     "time": "12:00",
+     "title": "로딩이 끝나지 않아ㅏㅏㅏㅏ",
+     "game": "끝나지않는NowLoading"
+    },
+    {
+     "day": 4,
+     "kind": "live",
+     "time": "12:00",
+     "title": "느흐흐 의상 룰렛"
+    },
+    {
+     "day": 5,
+     "kind": "off",
+     "title": "수염말리는 중..."
+    },
+    {
+     "day": 6,
+     "kind": "off",
+     "title": "수염말리는 중..."
+    }
+   ]
+  },
+  {
+   "id": "rusticana",
+   "name": "루스티카나",
+   "color": "#8b5cf6",
+   "chzzk": "https://chzzk.naver.com/live/472d8a425bbaaa8a8e837fbdd7b72c09",
+   "x": "https://x.com/_rusticana",
+   "items": [
+    {
+     "day": 0,
+     "kind": "off",
+     "title": "휴식중..."
+    },
+    {
+     "day": 1,
+     "kind": "live",
+     "time": "18:00",
+     "title": "그림 연습"
+    },
+    {
+     "day": 2,
+     "kind": "live",
+     "time": "18:00",
+     "title": "코어키퍼",
+     "game": "코어키퍼"
+    },
+    {
+     "day": 3,
+     "kind": "live",
+     "time": "18:00",
+     "title": "수다떠는날"
+    },
+    {
+     "day": 4,
+     "kind": "live",
+     "time": "18:00",
+     "title": "미제사건은 끝내야 하니까"
+    },
+    {
+     "day": 5,
+     "kind": "off",
+     "title": "휴식중..."
+    },
+    {
+     "day": 6,
+     "kind": "off",
+     "title": "휴식중..."
+    }
+   ]
+  },
+  {
+   "id": "fuyuno",
+   "name": "후유노",
+   "color": "#a89bd8",
+   "chzzk": "https://chzzk.naver.com/live/b411c762ef6a69108dff11b265219613",
+   "x": "https://x.com/fuyunocafe",
+   "items": [
+    {
+     "day": 0,
+     "kind": "off",
+     "title": "정기휴방"
+    },
+    {
+     "day": 1,
+     "kind": "off",
+     "title": "정기휴방"
+    },
+    {
+     "day": 2,
+     "kind": "off",
+     "title": "정기휴방"
+    },
+    {
+     "day": 3,
+     "kind": "off",
+     "title": "정기휴방"
+    },
+    {
+     "day": 4,
+     "kind": "off",
+     "title": "정기휴방"
+    },
+    {
+     "day": 5,
+     "kind": "live",
+     "time": "12:00",
+     "title": "실버팰리스",
+     "game": "실버팰리스"
+    },
+    {
+     "day": 6,
+     "kind": "live",
+     "time": "12:00",
+     "title": "실버팰리스",
+     "sub": "프레그마타",
+     "game": "실버팰리스"
+    },
+    {
+     "day": 6,
+     "kind": "live",
+     "time": "19:00",
+     "title": "레포 합방",
+     "game": "레포"
+    }
+   ]
+  },
+  {
+   "id": "leee",
+   "name": "리이",
+   "color": "#f28b82",
+   "chzzk": "https://chzzk.naver.com/live/68daca14bebc804d56b3dc601c8e7aff",
+   "x": "https://x.com/LEEEUx_xU",
+   "items": [
+    {
+     "day": 0,
+     "kind": "off",
+     "title": "휴방"
+    },
+    {
+     "day": 1,
+     "kind": "off",
+     "title": "휴방"
+    },
+    {
+     "day": 2,
+     "kind": "live",
+     "time": "16:00",
+     "title": "저챗"
+    },
+    {
+     "day": 3,
+     "kind": "live",
+     "time": "16:00",
+     "title": "롤",
+     "game": "롤"
+    },
+    {
+     "day": 4,
+     "kind": "live",
+     "time": "16:00",
+     "title": "실버팰리스",
+     "game": "실버팰리스"
+    },
+    {
+     "day": 5,
+     "kind": "live",
+     "time": "18:00",
+     "title": "리이의 생일축하파티"
+    },
+    {
+     "day": 6,
+     "kind": "live",
+     "time": "19:00",
+     "title": "레포 합방",
+     "game": "레포"
+    }
+   ]
+  },
+  {
+   "id": "drom",
+   "name": "디롬",
+   "color": "#e0336e",
+   "chzzk": "https://chzzk.naver.com/live/aee61e81bb92a9688139b7642ed94866",
+   "x": "https://x.com/romromroo",
+   "items": [
+    {
+     "day": 0,
+     "kind": "off",
+     "title": "늑대 휴식중..."
+    },
+    {
+     "day": 1,
+     "kind": "off",
+     "title": "늑대 휴식중..."
+    },
+    {
+     "day": 2,
+     "kind": "off",
+     "title": "늑대 휴식중..."
+    },
+    {
+     "day": 3,
+     "kind": "off",
+     "title": "늑대 휴식중..."
+    },
+    {
+     "day": 4,
+     "kind": "off",
+     "title": "늑대 휴식중..."
+    },
+    {
+     "day": 5,
+     "kind": "off",
+     "title": "늑대 휴식중..."
+    },
+    {
+     "day": 6,
+     "kind": "off",
+     "title": "늑대 휴식중..."
+    }
+   ]
+  },
+  {
+   "id": "sohee",
+   "name": "소히",
+   "color": "#ec6fa0",
+   "chzzk": "https://chzzk.naver.com/live/288f7aafe3877bb18a4aacced0467667",
+   "x": "https://x.com/soheebibi",
+   "items": [
+    {
+     "day": 0,
+     "kind": "off",
+     "title": "휴방"
+    },
+    {
+     "day": 1,
+     "kind": "live",
+     "time": "21:00",
+     "title": "커뮤니티보기"
+    },
+    {
+     "day": 2,
+     "kind": "live",
+     "time": "21:00",
+     "title": "게임하기"
+    },
+    {
+     "day": 3,
+     "kind": "off",
+     "title": "휴방"
+    },
+    {
+     "day": 4,
+     "kind": "live",
+     "time": "08:00",
+     "title": "아침에 만나요"
+    },
+    {
+     "day": 5,
+     "kind": "live",
+     "time": "13:00",
+     "title": "프로필 그려주기"
+    },
+    {
+     "day": 6,
+     "kind": "live",
+     "time": "21:00",
+     "title": "멤버십"
+    }
+   ]
+  },
+  {
+   "id": "keepie",
+   "name": "쿠모리 키피",
+   "color": "#5cb85c",
+   "chzzk": "https://chzzk.naver.com/live/4a6b20709a851aa6dca927935e3bf6e1",
+   "x": "https://x.com/kumori_keepie",
+   "items": [
+    {
+     "day": 0,
+     "kind": "live",
+     "time": "19:00",
+     "title": "협상테이블 정하기 . . ."
+    },
+    {
+     "day": 1,
+     "kind": "live",
+     "time": "19:00",
+     "title": "마크 모드팩 탐방",
+     "game": "마크"
+    },
+    {
+     "day": 2,
+     "kind": "off",
+     "title": "키피는 쉬는 중... zZ"
+    },
+    {
+     "day": 3,
+     "kind": "off",
+     "title": "키피는 쉬는 중... zZ"
+    },
+    {
+     "day": 4,
+     "kind": "off",
+     "title": "키피는 쉬는 중... zZ"
+    },
+    {
+     "day": 5,
+     "kind": "guerrilla",
+     "title": "키마카세"
+    },
+    {
+     "day": 6,
+     "kind": "guerrilla",
+     "title": "키마카세"
+    }
+   ]
+  },
+  {
+   "id": "eb",
+   "name": "이비 EB",
+   "color": "#f4a0b5",
+   "chzzk": "https://chzzk.naver.com/live/baba7db944bf727c82747e3fc2fa3c4d",
+   "x": "https://x.com/IL_EBEB",
+   "items": [
+    {
+     "day": 0,
+     "kind": "tbd",
+     "title": "림월드",
+     "game": "림월드"
+    },
+    {
+     "day": 1,
+     "kind": "off",
+     "title": "휴방"
+    },
+    {
+     "day": 2,
+     "kind": "live",
+     "time": "19:00",
+     "title": "보드게임에 도전!",
+     "sub": "w. 칠신 외"
+    },
+    {
+     "day": 3,
+     "kind": "live",
+     "time": "17:00",
+     "title": "림월드",
+     "game": "림월드"
+    },
+    {
+     "day": 4,
+     "kind": "live",
+     "time": "17:00",
+     "title": "림월드",
+     "game": "림월드"
+    },
+    {
+     "day": 5,
+     "kind": "off",
+     "title": "휴방"
+    },
+    {
+     "day": 6,
+     "kind": "tbd",
+     "title": "업보 청산!"
+    }
+   ]
+  },
+  {
+   "id": "comet",
+   "name": "코메",
+   "color": "#3b82f6",
+   "chzzk": "https://chzzk.naver.com/live/fde66e266136cea72f06a13b7c8f484a",
+   "x": "https://x.com/Ne_comet",
+   "items": [
+    {
+     "day": 0,
+     "kind": "off",
+     "title": "~캣타워 정비 중~"
+    },
+    {
+     "day": 1,
+     "kind": "live",
+     "time": "18:00",
+     "title": "포켓몬 파이어레드",
+     "game": "포켓몬 파이어레드"
+    },
+    {
+     "day": 2,
+     "kind": "off",
+     "title": "~캣타워 정비 중~"
+    },
+    {
+     "day": 3,
+     "kind": "live",
+     "time": "18:00",
+     "title": "초롱이님한테 타로보기~"
+    },
+    {
+     "day": 4,
+     "kind": "live",
+     "time": "18:00",
+     "title": "포켓몬 파이어레드",
+     "game": "포켓몬 파이어레드"
+    },
+    {
+     "day": 5,
+     "kind": "off",
+     "title": "~캣타워 정비 중~"
+    },
+    {
+     "day": 6,
+     "kind": "live",
+     "time": "18:00",
+     "title": "죠죠 같이보기!"
+    }
+   ]
+  },
+  {
+   "id": "wizliorkaa",
+   "name": "위즐리어카",
+   "color": "#f59e0b",
+   "chzzk": "https://chzzk.naver.com/live/e43e57d18238478ab373d447b8017d36",
+   "x": "https://x.com/wizliorkaa",
+   "items": [
+    {
+     "day": 0,
+     "kind": "tbd",
+     "title": "실버팰리스",
+     "note": "오후",
+     "game": "실버팰리스"
+    },
+    {
+     "day": 1,
+     "kind": "off",
+     "title": "휴방"
+    },
+    {
+     "day": 2,
+     "kind": "live",
+     "time": "19:00",
+     "title": "스크랩스크랩",
+     "sub": "w.도라리",
+     "game": "스크랩스크랩"
+    },
+    {
+     "day": 3,
+     "kind": "off",
+     "title": "휴방"
+    },
+    {
+     "day": 4,
+     "kind": "live",
+     "time": "20:00",
+     "title": "더빙겜",
+     "sub": "w. 우냐냥, 소쿠리, 조끼"
+    },
+    {
+     "day": 5,
+     "kind": "guerrilla",
+     "title": "랜덤게릴라"
+    },
+    {
+     "day": 6,
+     "kind": "live",
+     "time": "19:00",
+     "title": "레포 합방",
+     "sub": "w. 일루전 친구들",
+     "game": "레포"
+    }
+   ]
+  },
+  {
+   "id": "dorari",
+   "name": "도라리",
+   "color": "#e8b931",
+   "chzzk": "https://chzzk.naver.com/live/7f66725b90a90b53e60277333c8c4264",
+   "x": "https://x.com/do_rari",
+   "items": [
+    {
+     "day": 0,
+     "kind": "live",
+     "time": "16:00",
+     "title": "춤을 춥시다"
+    },
+    {
+     "day": 1,
+     "kind": "off",
+     "title": "휴방"
+    },
+    {
+     "day": 2,
+     "kind": "live",
+     "time": "19:00",
+     "title": "쓰뤠기를 치워!!",
+     "sub": "w. 위즐리어카",
+     "game": "스크랩스크랩"
+    },
+    {
+     "day": 3,
+     "kind": "off",
+     "title": "휴방"
+    },
+    {
+     "day": 4,
+     "kind": "off",
+     "title": "휴방"
+    },
+    {
+     "day": 5,
+     "kind": "off",
+     "title": "휴"
+    },
+    {
+     "day": 6,
+     "kind": "live",
+     "time": "19:00",
+     "title": "일루전 레포!!",
+     "sub": "w. 냐루, 리이, 위즐리어카, 유메루, 후유노",
+     "game": "레포"
+    }
+   ]
+  },
+  {
+   "id": "yumeru",
+   "name": "유메루",
+   "color": "#8fb3ea",
+   "chzzk": "https://chzzk.naver.com/live/0cfb40c68e56441c3e0ca58231e3523b",
+   "x": "https://x.com/yumerudesu",
+   "items": [
+    {
+     "day": 0,
+     "kind": "live",
+     "time": "17:00",
+     "title": "실버팰리스 찍먹",
+     "game": "실버팰리스"
+    },
+    {
+     "day": 1,
+     "kind": "live",
+     "time": "20:00",
+     "title": "짧뱅"
+    },
+    {
+     "day": 2,
+     "kind": "live",
+     "time": "17:00",
+     "title": "Lost Wiki: Kozlovka",
+     "game": "Lost Wiki: Kozlovka"
+    },
+    {
+     "day": 3,
+     "kind": "live",
+     "time": "19:00",
+     "title": "데뷔 1000일"
+    },
+    {
+     "day": 4,
+     "kind": "off",
+     "title": "휴방"
+    },
+    {
+     "day": 5,
+     "kind": "live",
+     "time": "19:00",
+     "title": "Cult of the Lamb",
+     "game": "Cult of the Lamb"
+    },
+    {
+     "day": 6,
+     "kind": "live",
+     "time": "19:00",
+     "title": "Repo",
+     "sub": "w. 일루전친구들",
+     "game": "Repo"
+    }
+   ]
+  }
+ ]
+}

@@ -1,11 +1,11 @@
 {
  "week": {
-  "start": "2026-12-07",
-  "end": "2026-12-13"
+  "start": "2026-12-14",
+  "end": "2026-12-20"
  },
  "source": "https://www.illusionlive.com/schedule",
- "source_upload": "20261206",
- "updated": "2026-12-12T00:00:00+09:00",
+ "source_upload": "20261213",
+ "updated": "2026-12-14T01:12:31+09:00",
  "members": [
   {
    "id": "nyaru",
@@ -18,37 +18,38 @@
      "day": 0,
      "kind": "live",
      "time": "09:00",
-     "title": "림버뜨무따",
-     "game": "림버스 컴퍼니"
+     "title": "실버팰리스 오픈런 !!!",
+     "game": "실버팰리스"
     },
     {
      "day": 1,
      "kind": "live",
-     "time": "09:00",
-     "title": "악마랑 술 먹기",
-     "sub": "악마랑 술 먹기"
+     "time": "19:00",
+     "title": "파워워시 바비팩 (진)",
+     "sub": "w. 헤라",
+     "game": "파워 워시 시뮬레이터"
     },
     {
      "day": 2,
      "kind": "live",
      "time": "09:00",
-     "title": "study with me ^^",
+     "title": "study with nyaruru",
      "sub": "노래 듣는 날"
     },
     {
      "day": 3,
      "kind": "live",
-     "time": "18:30",
-     "title": "파워워시 바비팩 즐겨보아요 호호",
-     "sub": "w. 헤라",
-     "note": "7시로 변경될 수도 있음",
-     "game": "파워 워시 시뮬레이터"
+     "time": "19:00",
+     "title": "레이싱 미소녀들과",
+     "sub": "w. 세이나 숨끼 미치르 헤라",
+     "game": "굶지마 or 덥 나이트 라이브"
     },
     {
      "day": 4,
      "kind": "live",
      "time": "09:00",
-     "title": "문도데이"
+     "title": "림컴 5.5장 하고 고민",
+     "game": "림버스 컴퍼니"
     },
     {
      "day": 5,
@@ -57,8 +58,11 @@
     },
     {
      "day": 6,
-     "kind": "off",
-     "title": "다녀와요!"
+     "kind": "live",
+     "time": "19:00",
+     "title": "레포무서워",
+     "sub": "w. 라리 리이 위즐 유메 후유",
+     "game": "R.E.P.O"
     }
    ]
   },
@@ -71,28 +75,38 @@
    "items": [
     {
      "day": 0,
-     "kind": "tbd",
+     "kind": "live",
+     "time": "07:30",
      "title": "예솔놀이마당",
-     "game": "Dread Flats"
+     "game": "NowLoading"
     },
     {
      "day": 1,
      "kind": "live",
      "time": "07:30",
      "title": "예솔놀이마당",
-     "game": "DEATH STRANDING 2"
+     "game": "DEATH STRANDING 2 ON THE BEACH"
     },
     {
      "day": 2,
      "kind": "live",
      "time": "07:30",
      "title": "예솔놀이마당",
-     "game": "DEATH STRANDING 2"
+     "game": "PUKEY GODDESS SHOT TRICK"
+    },
+    {
+     "day": 2,
+     "kind": "live",
+     "time": "14:00",
+     "title": "오버쿡드 2",
+     "sub": "w. 사쿠땅, 제리, 진홍아씨",
+     "game": "오버쿡드 2"
     },
     {
      "day": 3,
-     "kind": "off",
-     "title": "집무 보는 날..."
+     "kind": "live",
+     "time": "07:30",
+     "title": "썰풀이마당"
     },
     {
      "day": 4,
@@ -105,8 +119,7 @@
      "day": 4,
      "kind": "live",
      "time": "20:00",
-     "title": "도탐생",
-     "sub": "w. 도라리"
+     "title": "EOE 따로보기!!!!"
     },
     {
      "day": 5,
@@ -131,49 +144,33 @@
      "day": 0,
      "kind": "live",
      "time": "12:00",
-     "title": "일루전 커뮤니티를 보고..."
-    },
-    {
-     "day": 0,
-     "kind": "live",
-     "time": "21:00",
-     "title": "살려주세요",
-     "sub": "w. 귄루나, 미엘 스윗하트, 사야 세리카, 서링, 아마네 라네",
-     "game": "REPO"
+     "title": "일루전 커뮤니티를 보고 서몽능지테스트"
     },
     {
      "day": 1,
      "kind": "live",
      "time": "12:00",
-     "title": "유료리퀘를 그려볼까욥",
-     "sub": "그림"
+     "title": "2시에 리이랑 협곡 가염 신난당",
+     "game": "협곡"
     },
     {
      "day": 2,
      "kind": "live",
      "time": "12:00",
-     "title": "귀여운 산타걸 그리기"
+     "title": "2026 산타몽 그리기"
     },
     {
      "day": 3,
      "kind": "live",
      "time": "12:00",
-     "title": "겟투워크가 끝나지 않아",
-     "game": "겟투워크"
+     "title": "로딩이 끝나지 않아ㅏㅏㅏㅏ",
+     "game": "끝나지않는NowLoading"
     },
     {
      "day": 4,
      "kind": "live",
      "time": "12:00",
      "title": "느흐흐 의상 룰렛"
-    },
-    {
-     "day": 4,
-     "kind": "live",
-     "time": "20:00",
-     "title": "애교대사로다져온실력을보여드리겠읍니다",
-     "sub": "w. 디아나, 리이, 하루나엘, 홍서월",
-     "game": "더브나이트라이브"
     },
     {
      "day": 5,
@@ -222,8 +219,7 @@
      "day": 4,
      "kind": "live",
      "time": "18:00",
-     "title": "도시전설 해체센터",
-     "game": "도시전설 해체센터"
+     "title": "미제사건은 끝내야 하니까"
     },
     {
      "day": 5,
@@ -273,15 +269,23 @@
      "day": 5,
      "kind": "live",
      "time": "12:00",
-     "title": "라스트 오브 어스 1",
-     "game": "라스트 오브 어스 1"
+     "title": "실버팰리스",
+     "game": "실버팰리스"
     },
     {
      "day": 6,
      "kind": "live",
      "time": "12:00",
-     "title": "라스트 오브 어스 1",
-     "game": "라스트 오브 어스 1"
+     "title": "실버팰리스",
+     "sub": "프레그마타",
+     "game": "실버팰리스"
+    },
+    {
+     "day": 6,
+     "kind": "live",
+     "time": "19:00",
+     "title": "레포 합방",
+     "game": "레포"
     }
    ]
   },
@@ -294,17 +298,13 @@
    "items": [
     {
      "day": 0,
-     "kind": "live",
-     "time": "14:00",
-     "title": "드래플린",
-     "game": "드래플린"
+     "kind": "off",
+     "title": "휴방"
     },
     {
      "day": 1,
-     "kind": "live",
-     "time": "16:00",
-     "title": "산후조리원",
-     "game": "산후조리원"
+     "kind": "off",
+     "title": "휴방"
     },
     {
      "day": 2,
@@ -322,19 +322,22 @@
     {
      "day": 4,
      "kind": "live",
-     "time": "20:00",
-     "title": "더빙게임",
-     "sub": "디아나, 하루나엘, 홍서월, 서몽"
+     "time": "16:00",
+     "title": "실버팰리스",
+     "game": "실버팰리스"
     },
     {
      "day": 5,
-     "kind": "off",
-     "title": "휴방"
+     "kind": "live",
+     "time": "18:00",
+     "title": "리이의 생일축하파티"
     },
     {
      "day": 6,
-     "kind": "off",
-     "title": "휴방"
+     "kind": "live",
+     "time": "19:00",
+     "title": "레포 합방",
+     "game": "레포"
     }
    ]
   },
@@ -357,8 +360,8 @@
     },
     {
      "day": 2,
-     "kind": "guerrilla",
-     "title": "게릴라"
+     "kind": "off",
+     "title": "늑대 휴식중..."
     },
     {
      "day": 3,
@@ -398,36 +401,36 @@
      "day": 1,
      "kind": "live",
      "time": "21:00",
-     "title": "커뮤보기"
+     "title": "커뮤니티보기"
     },
     {
      "day": 2,
      "kind": "live",
      "time": "21:00",
-     "title": "감자깎아볼래?"
+     "title": "게임하기"
     },
     {
      "day": 3,
-     "kind": "live",
-     "time": "08:00",
-     "title": "아침에 만나자"
-    },
-    {
-     "day": 4,
      "kind": "off",
      "title": "휴방"
     },
     {
+     "day": 4,
+     "kind": "live",
+     "time": "08:00",
+     "title": "아침에 만나요"
+    },
+    {
      "day": 5,
      "kind": "live",
-     "time": "10:00",
-     "title": "하고싶은하는날"
+     "time": "13:00",
+     "title": "프로필 그려주기"
     },
     {
      "day": 6,
      "kind": "live",
-     "time": "10:00",
-     "title": "밥룰렛DAY"
+     "time": "21:00",
+     "title": "멤버십"
     }
    ]
   },
@@ -442,31 +445,24 @@
      "day": 0,
      "kind": "live",
      "time": "19:00",
-     "title": "물멍타운 3"
+     "title": "협상테이블 정하기 . . ."
     },
     {
      "day": 1,
      "kind": "live",
      "time": "19:00",
-     "title": "더브 나이트 라이브",
-     "sub": "w. 연잎마을 NPC & 애플",
-     "game": "더브 나이트 라이브"
-    },
-    {
-     "day": 2,
-     "kind": "live",
-     "time": "19:00",
-     "title": "나비의 마크여행",
-     "sub": "마녀모드",
+     "title": "마크 모드팩 탐방",
      "game": "마크"
     },
     {
+     "day": 2,
+     "kind": "off",
+     "title": "키피는 쉬는 중... zZ"
+    },
+    {
      "day": 3,
-     "kind": "live",
-     "time": "20:00",
-     "title": "더브 나이트 라이브",
-     "sub": "w. 연잎마을",
-     "game": "더브 나이트 라이브"
+     "kind": "off",
+     "title": "키피는 쉬는 중... zZ"
     },
     {
      "day": 4,
@@ -494,30 +490,28 @@
    "items": [
     {
      "day": 0,
-     "kind": "live",
-     "time": "17:00",
+     "kind": "tbd",
      "title": "림월드",
      "game": "림월드"
     },
     {
      "day": 1,
-     "kind": "live",
-     "time": "17:00",
-     "title": "림월드",
-     "game": "림월드"
+     "kind": "off",
+     "title": "휴방"
     },
     {
      "day": 2,
      "kind": "live",
-     "time": "08:00",
-     "title": "( ) 라디오"
+     "time": "19:00",
+     "title": "보드게임에 도전!",
+     "sub": "w. 칠신 외"
     },
     {
      "day": 3,
      "kind": "live",
-     "time": "19:00",
-     "title": "wasd",
-     "sub": "w. 블루파랑, 아리엘 본즈, 칸지"
+     "time": "17:00",
+     "title": "림월드",
+     "game": "림월드"
     },
     {
      "day": 4,
@@ -548,30 +542,32 @@
     {
      "day": 0,
      "kind": "off",
-     "title": "~비행기 놓친사람 그 사람이 바로 나예요~"
+     "title": "~캣타워 정비 중~"
     },
     {
      "day": 1,
-     "kind": "off",
-     "title": "~멘탈 회복중...~"
+     "kind": "live",
+     "time": "18:00",
+     "title": "포켓몬 파이어레드",
+     "game": "포켓몬 파이어레드"
     },
     {
      "day": 2,
      "kind": "off",
-     "title": "~육신 회복중...~"
+     "title": "~캣타워 정비 중~"
     },
     {
      "day": 3,
      "kind": "live",
      "time": "18:00",
-     "title": "선장복귀! 여행 썰풀기~"
+     "title": "초롱이님한테 타로보기~"
     },
     {
      "day": 4,
      "kind": "live",
      "time": "18:00",
-     "title": "여행 다녀왔으면 당연히 포켓몬이지",
-     "game": "포켓몬"
+     "title": "포켓몬 파이어레드",
+     "game": "포켓몬 파이어레드"
     },
     {
      "day": 5,
@@ -581,9 +577,8 @@
     {
      "day": 6,
      "kind": "live",
-     "time": "19:00",
-     "title": "데바데 합방",
-     "game": "데바데"
+     "time": "18:00",
+     "title": "죠죠 같이보기!"
     }
    ]
   },
@@ -596,8 +591,10 @@
    "items": [
     {
      "day": 0,
-     "kind": "off",
-     "title": "휴방"
+     "kind": "tbd",
+     "title": "실버팰리스",
+     "note": "오후",
+     "game": "실버팰리스"
     },
     {
      "day": 1,
@@ -606,28 +603,36 @@
     },
     {
      "day": 2,
-     "kind": "guerrilla",
-     "title": "게릴라"
+     "kind": "live",
+     "time": "19:00",
+     "title": "스크랩스크랩",
+     "sub": "w.도라리",
+     "game": "스크랩스크랩"
     },
     {
      "day": 3,
-     "kind": "guerrilla",
-     "title": "게릴라"
+     "kind": "off",
+     "title": "휴방"
     },
     {
      "day": 4,
-     "kind": "off",
-     "title": "휴방"
+     "kind": "live",
+     "time": "20:00",
+     "title": "더빙겜",
+     "sub": "w. 우냐냥, 소쿠리, 조끼"
     },
     {
      "day": 5,
-     "kind": "off",
-     "title": "휴방"
+     "kind": "guerrilla",
+     "title": "랜덤게릴라"
     },
     {
      "day": 6,
-     "kind": "off",
-     "title": "휴방"
+     "kind": "live",
+     "time": "19:00",
+     "title": "레포 합방",
+     "sub": "w. 일루전 친구들",
+     "game": "레포"
     }
    ]
   },
@@ -640,8 +645,9 @@
    "items": [
     {
      "day": 0,
-     "kind": "off",
-     "title": "휴방"
+     "kind": "live",
+     "time": "16:00",
+     "title": "춤을 춥시다"
     },
     {
      "day": 1,
@@ -651,33 +657,33 @@
     {
      "day": 2,
      "kind": "live",
-     "time": "18:00",
-     "title": "에펙 티어 올리기",
-     "game": "에펙"
+     "time": "19:00",
+     "title": "쓰뤠기를 치워!!",
+     "sub": "w. 위즐리어카",
+     "game": "스크랩스크랩"
     },
     {
      "day": 3,
-     "kind": "live",
-     "time": "18:00",
-     "title": "엘든링 오오 엘든링",
-     "game": "엘든링"
+     "kind": "off",
+     "title": "휴방"
     },
     {
      "day": 4,
-     "kind": "live",
-     "time": "20:00",
-     "title": "도라리의 탐구생활"
+     "kind": "off",
+     "title": "휴방"
     },
     {
      "day": 5,
-     "kind": "live",
-     "time": "18:00",
-     "title": "하고 싶은거 하는 날"
+     "kind": "off",
+     "title": "휴"
     },
     {
      "day": 6,
-     "kind": "guerrilla",
-     "title": "게릴라"
+     "kind": "live",
+     "time": "19:00",
+     "title": "일루전 레포!!",
+     "sub": "w. 냐루, 리이, 위즐리어카, 유메루, 후유노",
+     "game": "레포"
     }
    ]
   },
@@ -690,43 +696,49 @@
    "items": [
     {
      "day": 0,
-     "kind": "off",
-     "title": "휴방"
+     "kind": "live",
+     "time": "17:00",
+     "title": "실버팰리스 찍먹",
+     "game": "실버팰리스"
     },
     {
      "day": 1,
-     "kind": "off",
-     "title": "휴방"
+     "kind": "live",
+     "time": "20:00",
+     "title": "짧뱅"
     },
     {
      "day": 2,
      "kind": "live",
      "time": "17:00",
-     "title": "쁘띠플래닛",
-     "game": "쁘띠플래닛"
+     "title": "Lost Wiki: Kozlovka",
+     "game": "Lost Wiki: Kozlovka"
     },
     {
      "day": 3,
-     "kind": "off",
-     "title": "휴방"
+     "kind": "live",
+     "time": "19:00",
+     "title": "데뷔 1000일"
     },
     {
      "day": 4,
-     "kind": "live",
-     "time": "18:00",
-     "title": "데모임) one more flight",
-     "game": "one more flight"
+     "kind": "off",
+     "title": "휴방"
     },
     {
      "day": 5,
      "kind": "live",
-     "time": "18:00",
-     "title": "방송 킵니다"
+     "time": "19:00",
+     "title": "Cult of the Lamb",
+     "game": "Cult of the Lamb"
     },
     {
      "day": 6,
-     "kind": "off",
-     "title": "휴방"
+     "kind": "live",
+     "time": "19:00",
+     "title": "Repo",
+     "sub": "w. 일루전친구들",
+     "game": "Repo"
     }
    ]
   }
