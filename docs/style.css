@@ -364,7 +364,7 @@ a { color: inherit; }
 /* 마우스 올리면(모바일은 탭) 잘린 글자 전부 펼치기 */
 .label .full, .label .long { display: none; }
 .label .g, .pill .g { color: var(--game); font-weight: 800; }
-.label:hover, .label:focus {
+.label:hover, .label:focus, .label.open {
   max-width: none !important;
   overflow: visible;
   z-index: 6;
@@ -374,10 +374,10 @@ a { color: inherit; }
   padding-right: 8px;
   text-shadow: none;
 }
-.label:hover .s, .label:focus .s { overflow: visible; text-overflow: clip; }
-.label:hover .full, .label:focus .full { display: inline; color: var(--label-extra); }
-.label:hover .long, .label:focus .long { display: inline; }
-.label:hover .cut, .label:focus .cut { display: none; }
+.label:hover .s, .label:focus .s, .label.open .s { overflow: visible; text-overflow: clip; }
+.label:hover .full, .label:focus .full, .label.open .full { display: inline; color: var(--label-extra); }
+.label:hover .long, .label:focus .long, .label.open .long { display: inline; }
+.label:hover .cut, .label:focus .cut, .label.open .cut { display: none; }
 
 /* guerrilla / tbd */
 .pill {
@@ -399,8 +399,8 @@ a { color: inherit; }
 .pill b { color: var(--c); font-weight: 800; flex: none; }
 [data-theme="light"] .pill b { color: color-mix(in srgb, var(--c), black 30%); }
 .pill span { overflow: hidden; text-overflow: ellipsis; color: var(--label-s); }
-.pill:hover, .pill:focus { right: auto; min-width: calc(100% - 16px); overflow: visible; z-index: 6; outline: none; background: var(--pop); box-shadow: var(--pop-shadow); }
-.pill:hover span, .pill:focus span { overflow: visible; }
+.pill:hover, .pill:focus, .pill.open { right: auto; min-width: calc(100% - 16px); overflow: visible; z-index: 6; outline: none; background: var(--pop); box-shadow: var(--pop-shadow); }
+.pill:hover span, .pill:focus span, .pill.open span { overflow: visible; }
 
 /* offline: 가운데 글자 + 양옆 가로선 */
 .off {

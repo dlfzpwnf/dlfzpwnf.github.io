@@ -190,6 +190,53 @@
   }
   addEventListener("resize", () => requestAnimationFrame(makeRoomForSpill));
 
+  // ---- 펼친 방송명이 화면 오른쪽 밖으로 나가면 왼쪽으로 당겨서 다 보이게 ----
+  function fitOpen(a) {
+    a.style.transform = "";
+    const wrap = board.parentElement;
+    const wr = wrap.getBoundingClientRect();
+    const nameW = board.querySelector(".hcell.corner")?.offsetWidth || 0;
+    const rightEdge = Math.min(wr.left + wrap.clientLeft + wrap.clientWidth, innerWidth) - 6;
+    const leftEdge = wr.left + nameW + 4;
+    const r = a.getBoundingClientRect();
+    const over = r.right - rightEdge;
+    if (over > 0) a.style.transform = `translateX(${-Math.max(0, Math.min(over, r.left - leftEdge))}px)`;
+  }
+  // PC: 마우스 올릴 때
+  board.addEventListener("mouseover", (e) => {
+    const a = e.target.closest("a.label, a.pill");
+    if (a && !a.contains(e.relatedTarget)) fitOpen(a);
+  });
+  board.addEventListener("mouseout", (e) => {
+    const a = e.target.closest("a.label, a.pill");
+    if (a && !a.contains(e.relatedTarget) && !a.classList.contains("open")) a.style.transform = "";
+  });
+  // 모바일: 첫 탭은 방송명 펼치기, 펼쳐진 걸 한 번 더 누르면 방송국으로
+  const touch = matchMedia("(hover: none)");
+  function closeOpen(except) {
+    board.querySelectorAll("a.open").forEach((a) => {
+      if (a === except) return;
+      a.classList.remove("open");
+      a.style.transform = "";
+      a.blur();
+    });
+  }
+  // 탭할 때 링크에 포커스가 가면 브라우저가 표를 옆으로 스크롤해 버려서 막는다
+  board.addEventListener("mousedown", (e) => {
+    if (touch.matches && e.target.closest("a.label, a.pill")) e.preventDefault();
+  });
+  document.addEventListener("click", (e) => {
+    if (!touch.matches) return;
+    const a = e.target.closest("a.label, a.pill");
+    if (!a) { closeOpen(); return; }
+    if (a.classList.contains("open")) { closeOpen(); return; } // 두 번째 탭: 링크 그대로 이동
+    e.preventDefault();
+    closeOpen(a);
+    a.classList.add("open");
+    fitOpen(a);
+  }, true);
+  board.parentElement.addEventListener("scroll", () => { if (board.querySelector("a.open")) closeOpen(); }, { passive: true });
+
   // ---- 초상화 클릭 → 해당 라이버만 보기 ----
   let focusId = null;
   function applyFocus() {
