@@ -48,6 +48,12 @@ def main() -> int:
                 err.append(f"{tag}: title 비어 있음")
             if i.get("game") and i.get("sub") and i["game"] in i["sub"]:
                 warn.append(f"{tag}: sub 안에 게임 이름이 남아 있음 ({i['game']})")
+    # 지난 기록 목록 (사이트의 ‹ › 주 이동용)
+    arch = ROOT / "docs" / "data" / "archive"
+    if not (arch / f"{d['week']['start']}.json").exists():
+        err.append(f"archive/{d['week']['start']}.json 없음")
+    weeks = sorted(p.stem for p in arch.glob("????-??-??.json"))
+    (arch / "index.json").write_text(json.dumps(weeks), encoding="utf-8")
     games = sum(1 for m in d["members"] for i in m["items"] if i.get("game"))
     print(json.dumps({"ok": not err, "errors": err, "warnings": warn,
                       "members": len(ids), "games_marked": games}, ensure_ascii=False, indent=1))

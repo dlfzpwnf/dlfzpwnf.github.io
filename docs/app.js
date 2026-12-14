@@ -459,36 +459,68 @@
   };
   paintClockBtn();
 
-  // ---- 시작 ----
-  fetch("data/schedule.json", { cache: "no-cache" })
-    .then((r) => r.json())
-    .then((json) => {
-      data = json;
-      win = timeWindow(data.members);
-      dates = Array.from({ length: 7 }, (_, i) => addDays(data.week.start, i));
-      $("#range").textContent = `${data.week.start.replaceAll("-", ".")} – ${md(data.week.end)}`;
+  // ---- 시작 / 주 이동 ----
+  let weeks = [], latest = null, weekI = -1, started = false;
+  function show(json) {
+    data = json;
+    win = timeWindow(data.members);
+    dates = Array.from({ length: 7 }, (_, i) => addDays(data.week.start, i));
+    $("#range").textContent = `${data.week.start.replaceAll("-", ".")} – ${md(data.week.end)}`;
+    weekI = weeks.indexOf(data.week.start);
+    $("#wk-prev").disabled = weekI <= 0;
+    $("#wk-next").disabled = weekI < 0 || weekI >= weeks.length - 1;
 
-      const today = nowKST().date;
-      todayIdx = dates.indexOf(today);
-      if (today > data.week.end) {
-        const s = $("#stale");
-        s.hidden = false;
-        s.textContent = "이번 주 스케줄이 아직 반영되지 않았어요. 지난주 스케줄을 보여주고 있어요.";
-      }
-      render();
-      buildDaynav();
-      setFs(curFs());
-      // 화면이 좁아 가로 스크롤이 생기면 오늘 칸이 보이게
-      const th = board.querySelector(".hcell.today");
-      const wrap = board.parentElement;
-      if (mobile.matches) {
-        scrollToDay(todayIdx >= 0 ? todayIdx : 0);
-        markDay();
-      } else if (th && wrap.scrollWidth > wrap.clientWidth) {
-        const nameW = board.querySelector(".hcell.corner").offsetWidth;
-        wrap.scrollLeft = Math.max(0, th.offsetLeft - nameW - 8);
-      }
-      setInterval(drawNow, 60 * 1000);
+    const today = nowKST().date;
+    todayIdx = dates.indexOf(today);
+    const s = $("#stale");
+    s.hidden = true;
+    if (data.week.start !== latest.week.start) {
+      s.hidden = false;
+      s.textContent = "지난 기록을 보고 있어요.";
+      s.append(Object.assign(document.createElement("button"), {
+        type: "button", className: "stale-back", textContent: "최신 주로 →",
+        onclick: () => show(latest),
+      }));
+    } else if (today > data.week.end) {
+      s.hidden = false;
+      s.textContent = "이번 주 스케줄이 아직 반영되지 않았어요. 지난주 스케줄을 보여주고 있어요.";
+    }
+    render();
+    buildDaynav();
+    setFs(curFs());
+    // 화면이 좁아 가로 스크롤이 생기면 오늘 칸이 보이게
+    const th = board.querySelector(".hcell.today");
+    const wrap = board.parentElement;
+    if (mobile.matches) {
+      scrollToDay(todayIdx >= 0 ? todayIdx : 0);
+      markDay();
+    } else if (th && wrap.scrollWidth > wrap.clientWidth) {
+      const nameW = board.querySelector(".hcell.corner").offsetWidth;
+      wrap.scrollLeft = Math.max(0, th.offsetLeft - nameW - 8);
+    } else wrap.scrollLeft = 0;
+    if (!started) { started = true; setInterval(drawNow, 60 * 1000); }
+  }
+  const cache = {};
+  function goWeek(i) {
+    const start = weeks[i];
+    if (!start) return;
+    if (start === latest.week.start) return show(latest);
+    (cache[start] ||= fetch(`data/archive/${start}.json`, { cache: "no-cache" }).then((r) => {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    })).then(show).catch(() => { delete cache[start]; });
+  }
+  $("#wk-prev").onclick = () => goWeek(weekI - 1);
+  $("#wk-next").onclick = () => goWeek(weekI + 1);
+
+  Promise.all([
+    fetch("data/schedule.json", { cache: "no-cache" }).then((r) => r.json()),
+    fetch("data/archive/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+  ])
+    .then(([json, list]) => {
+      latest = json;
+      weeks = [...new Set([...list, json.week.start])].sort();
+      show(json);
     })
     .catch((err) => {
       board.innerHTML = `<p style="padding:24px">스케줄을 불러오지 못했어요. (${esc(err.message)})</p>`;

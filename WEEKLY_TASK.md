@@ -21,7 +21,7 @@ python -I scripts/fetch_schedule.py
 
 - 기존 `docs/data/schedule.json` 에서 멤버 정보(id, name, color, chzzk, x)는 그대로 두고 `items` 만 새로 채운다.
 - `week`, `source_upload`(= fetch 결과의 upload_date), `updated`(지금 시각, +09:00) 갱신.
-- 같은 내용을 `docs/data/archive/<week.start>.json` 에도 저장.
+- 같은 내용을 `docs/data/archive/<week.start>.json` 에도 저장. (지난 기록 보기용. 예전 주 파일은 지우거나 고치지 않는다. `archive/index.json` 은 validate.py 가 자동으로 만든다.)
 - 애매한 글자는 이미지를 확대해서 다시 확인한다. 추측으로 채우지 않는다.
 
 ## 4. 검사 후 배포
