@@ -450,7 +450,7 @@
   paintThemeBtn();
 
   // ---- 24시간/12시간 ----
-  const paintClockBtn = () => { $("#clock").textContent = h12 ? "24시간" : "오전·오후"; };
+  const paintClockBtn = () => { $("#clock").textContent = h12 ? "오전·오후" : "24시간"; };
   $("#clock").onclick = () => {
     h12 = !h12;
     localStorage.setItem("h12", h12 ? "1" : "0");
