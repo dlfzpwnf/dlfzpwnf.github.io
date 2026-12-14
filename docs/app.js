@@ -287,7 +287,6 @@
       win = timeWindow(data.members);
       dates = Array.from({ length: 7 }, (_, i) => addDays(data.week.start, i));
       $("#range").textContent = `${data.week.start.replaceAll("-", ".")} – ${md(data.week.end)}`;
-      $("#updated").textContent = `갱신 ${new Date(data.updated).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "medium", timeStyle: "short" })}`;
       if (data.source) $("#src").href = data.source;
 
       const today = nowKST().date;
