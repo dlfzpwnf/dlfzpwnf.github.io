@@ -204,7 +204,7 @@
   }
   // PC: 마우스 올릴 때
   board.addEventListener("mouseover", (e) => {
-    if (matchMedia("(hover: none)").matches) return;
+    if (document.documentElement.classList.contains("touch")) return;
     const a = e.target.closest("a.label, a.pill");
     if (a && !a.contains(e.relatedTarget)) fitOpen(a);
   });
@@ -214,33 +214,60 @@
   });
   // 모바일: 첫 탭은 방송명 펼치기, 펼쳐진 걸 한 번 더 누르면 방송국으로.
   // 펼친 글이 화면 오른쪽 밖으로 나가면, 시작 위치는 그대로 두고 표를 그만큼만 오른쪽으로 밀어 보여준다.
+  // 걸친 상태에서: 빈 곳 탭 → 접고 원래 요일로 / 오른쪽으로 밀기 → 다음 요일 / 왼쪽으로 밀기 → 원래 요일.
   const touch = matchMedia("(hover: none)");
-  let openDay = null, autoTo = null, autoUntil = 0;   // 코드가 직접 굴리는 스크롤은 "펼침 닫기"로 치지 않는다
-  function autoScroll(left) {
+  const syncTouch = () => document.documentElement.classList.toggle("touch", touch.matches);
+  syncTouch();
+  touch.addEventListener?.("change", syncTouch);
+  let openDay = null;      // 펼친 방송이 있는 요일 (펼쳐져 있는 동안만)
+  let pinDay = null;       // 요일 바에 표시할 요일 (펼침·자동 이동 중엔 고정)
+  let autoTo = null, autoTimer = 0;
+  function autoScroll(left, day) {
     autoTo = Math.max(0, Math.min(left, wrapEl.scrollWidth - wrapEl.clientWidth));
-    autoUntil = Date.now() + 1500;
+    pinDay = day;
+    wrapEl.style.scrollSnapType = "none";
     wrapEl.scrollTo({ left: autoTo, behavior: "smooth" });
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(finishAuto, 1200);     // 중간에 끊겨도 정확한 자리에 맞춘다
+    markDay();
   }
-  function closeOpen(except) {
+  function finishAuto() {
+    clearTimeout(autoTimer);
+    if (autoTo === null) return;
+    const target = autoTo;
+    autoTo = null;
+    const settle = () => { if (Math.abs(wrapEl.scrollLeft - target) > 1) wrapEl.scrollTo({ left: target, behavior: "instant" }); };
+    settle();
+    setTimeout(() => {                            // 남은 관성/애니메이션이 있으면 한 번 더 정확히 맞춘다
+      settle();
+      if (openDay === null) { wrapEl.style.scrollSnapType = ""; pinDay = null; }
+      markDay();
+    }, 120);
+  }
+  function collapse() {
     board.querySelectorAll("a.open").forEach((a) => {
-      if (a === except) return;
       a.classList.remove("open", "wrapped");
       a.style.transform = "";
       a.style.removeProperty("max-width");
       a.blur();
     });
-    if (except || openDay === null) return;
-    const d = openDay;
+  }
+  // 접기. goDay 가 있으면 그 요일 화면으로 돌아간다
+  function closeOpen(goDay = openDay) {
+    collapse();
+    const shifted = wrapEl.style.scrollSnapType === "none";
     openDay = null;
-    wrapEl.style.scrollSnapType = "";
-    if (mobile.matches) autoScroll(d * dayW());
+    if (mobile.matches && goDay !== null && (shifted || shownDay() !== goDay)) autoScroll(goDay * dayW(), goDay);
+    else { if (autoTo === null) wrapEl.style.scrollSnapType = ""; pinDay = null; markDay(); }
   }
   function openMobile(a) {
     const wr = wrapEl.getBoundingClientRect();
     const nameW = board.querySelector(".hcell.corner")?.offsetWidth || 0;
     const leftEdge = wr.left + wrapEl.clientLeft + nameW + 4;
     const rightEdge = wr.left + wrapEl.clientLeft + wrapEl.clientWidth - 6;
-    if (openDay === null) openDay = shownDay();
+    const day = +a.closest(".cell").dataset.day;
+    if (openDay === null) openDay = mobile.matches ? Math.min(day, shownDay()) : day;
+    pinDay = openDay;
     a.classList.add("open");
     // 화면 폭보다 긴 글은 화면 폭에 맞춰 줄바꿈
     if (a.getBoundingClientRect().width > rightEdge - leftEdge) {
@@ -249,10 +276,8 @@
     }
     const r = a.getBoundingClientRect();
     const shift = Math.min(r.right - rightEdge, r.left - leftEdge);
-    if (shift > 0) {
-      wrapEl.style.scrollSnapType = "none";
-      autoScroll(wrapEl.scrollLeft + shift);
-    }
+    if (shift > 0 && mobile.matches) autoScroll(wrapEl.scrollLeft + shift, openDay);
+    else markDay();
   }
   // 탭할 때 링크에 포커스가 가면 브라우저가 표를 옆으로 스크롤해 버려서 막는다
   board.addEventListener("mousedown", (e) => {
@@ -261,21 +286,33 @@
   document.addEventListener("click", (e) => {
     if (!touch.matches) return;
     const a = e.target.closest("a.label, a.pill");
-    if (!a) { if (board.querySelector("a.open")) closeOpen(); return; }
+    if (!a) { if (openDay !== null) closeOpen(e.target.closest("#daynav") ? null : undefined); return; }
     if (a.classList.contains("open")) { closeOpen(); return; } // 두 번째 탭: 링크 그대로 이동
     e.preventDefault();
-    closeOpen(a);
+    collapse();
     openMobile(a);
   }, true);
+  // 걸친 상태에서 손가락으로 밀면: 오른쪽 → 다음 요일, 왼쪽 → 원래 요일
+  let swipeFrom = null;
+  board.parentElement.addEventListener("touchstart", () => {
+    swipeFrom = openDay !== null ? wrapEl.scrollLeft : null;
+    if (autoTo !== null) { clearTimeout(autoTimer); autoTo = null; }   // 손가락이 닿으면 자동 이동은 멈춘다
+  }, { passive: true });
+  board.parentElement.addEventListener("touchend", () => {
+    if (swipeFrom === null || openDay === null) return;
+    const dx = wrapEl.scrollLeft - swipeFrom;
+    swipeFrom = null;
+    if (Math.abs(dx) < 8) return;                 // 그냥 탭: click 에서 처리
+    const from = openDay;
+    closeOpen(dx > 0 ? Math.min(6, from + 1) : from);
+  }, { passive: true });
   board.parentElement.addEventListener("scroll", () => {
     if (autoTo !== null) {
-      if (Math.abs(wrapEl.scrollLeft - autoTo) <= 1 || Date.now() > autoUntil) autoTo = null;
+      if (Math.abs(wrapEl.scrollLeft - autoTo) <= 1) finishAuto();
       return;
     }
-    if (!board.querySelector("a.open")) return;
-    openDay = null;                 // 직접 넘기면 원래 요일로 되돌리지 않고 그 자리에서 맞춤
-    board.parentElement.style.scrollSnapType = "";
-    closeOpen();
+    // 손가락 없이 생긴 스크롤(트랙패드 등)로 펼친 게 밀려나면 접기만 한다
+    if (openDay !== null && swipeFrom === null && wrapEl.style.scrollSnapType !== "none") closeOpen(null);
   }, { passive: true });
 
   // ---- 초상화 클릭 → 해당 라이버만 보기 ----
@@ -352,7 +389,8 @@
     markDay();
   }
   function scrollToDay(d, smooth) {
-    wrapEl.scrollTo({ left: d * dayW(), behavior: smooth ? "smooth" : "auto" });
+    if (smooth) autoScroll(d * dayW(), d);
+    else wrapEl.scrollLeft = d * dayW();
   }
   function buildDaynav() {
     const nav = $("#daynav");
@@ -362,7 +400,7 @@
   }
   function markDay() {
     if (!mobile.matches) return;
-    const d = openDay ?? shownDay();     // 방송명 펼쳐서 살짝 밀린 동안엔 원래 요일 유지
+    const d = pinDay ?? shownDay();      // 방송명 펼쳐서 살짝 밀린 동안·자동 이동 중엔 그 요일 유지
     $("#daynav").querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.day === d));
   }
   wrapEl.addEventListener("scroll", markDay, { passive: true });
