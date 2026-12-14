@@ -61,7 +61,7 @@
 }
 
 :root {
-  --name-w: 128px;
+  --name-w: calc(96px + 64px * var(--fs, 1));
   --day-min: 172px;
   --row-h: 66px;
   --fs: 1;            /* 글자 크기 배율 (버튼으로 조절) */
@@ -231,6 +231,7 @@ a { color: inherit; }
   padding: 0 8px;
   cursor: pointer;
   user-select: none;
+  overflow: hidden;
   transition: opacity 0.2s, filter 0.2s;
 }
 .ava {
@@ -280,6 +281,8 @@ a { color: inherit; }
   font-weight: 700;
   line-height: 1.2;
   word-break: keep-all;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 /* day cells */
