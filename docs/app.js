@@ -36,6 +36,20 @@
     return html + tail;
   }
   const fmtH = (h) => String(Math.floor(h) % 24).padStart(2, "0");
+  // 12시간제(오전/오후) 표기
+  let h12 = localStorage.getItem("h12") === "1";
+  const ampm = (h) => (h % 24 < 12 ? "오전" : "오후");
+  const h12n = (h) => (h % 12 || 12);
+  const fmtTime = (hhmm) => {
+    if (!h12) return hhmm;
+    const [h, m] = hhmm.split(":").map(Number);
+    return `${ampm(h)} ${h12n(h)}${m ? ":" + String(m).padStart(2, "0") : "시"}`;
+  };
+  const fmtTick = (t, prev) => {
+    if (!h12) return fmtH(t);
+    const n = h12n(Math.floor(t) % 24);
+    return prev === undefined || ampm(prev) !== ampm(t) ? `<small>${ampm(t)}</small>${n}` : String(n);
+  };
 
   // 한국 시간 기준 현재 시각
   function nowKST() {
@@ -91,7 +105,7 @@
       const h = el("div", "hcell" + (d % 2 ? " alt" : "") + (d === todayIdx ? " today" : ""));
       h.dataset.day = d;
       h.innerHTML = `<span class="hday">${DAYS[d]}</span><span class="hdate">${md(iso)}</span>
-        <div class="ticks">${ticks.map((t) => `<span style="left:${pct(t)}%">${fmtH(t)}</span>`).join("")}</div>`;
+        <div class="ticks">${ticks.map((t, i) => `<span style="left:${pct(t)}%">${fmtTick(t, ticks[i - 1])}</span>`).join("")}</div>`;
       board.append(h);
     });
 
@@ -150,7 +164,7 @@
             : (hi - s) + span * 0.45;               // 다음 날이 휴방/게릴라면 그 칸의 절반 앞까지만
           lab.style.maxWidth = `calc(${(room / span) * 100}% - 2px)`;
           const shortHTML = titleHTML(it, true), longHTML = titleHTML(it, false);
-          lab.innerHTML = `<span class="t">${esc(it.time)}</span><span class="s">${
+          lab.innerHTML = `<span class="t">${esc(fmtTime(it.time))}</span><span class="s">${
             shortHTML !== longHTML ? `<span class="cut">${shortHTML}</span><span class="long">${longHTML}</span>` : longHTML}${
             it.sub || it.note ? `<span class="full">${it.sub ? " · " + esc(it.sub) : ""}${it.note ? " ※ " + esc(it.note) : ""}</span>` : ""}</span>`;
           cell.append(lab);
@@ -343,7 +357,7 @@
     const now = nowKST();
     const idx = dates.indexOf(now.date);
     if (idx !== todayIdx) { todayIdx = idx; render(); return; }
-    $("#now").innerHTML = idx >= 0 ? `지금 <b>${DAYS[idx]} ${now.hm}</b> (한국 시간)` : `지금 ${now.date.replaceAll("-", ".")} ${now.hm} (한국 시간)`;
+    $("#now").innerHTML = idx >= 0 ? `지금 <b>${DAYS[idx]} ${fmtTime(now.hm)}</b> (한국 시간)` : `지금 ${now.date.replaceAll("-", ".")} ${fmtTime(now.hm)} (한국 시간)`;
     if (idx < 0) return;
     const [lo, hi] = win;
     let h = now.h;
@@ -434,6 +448,16 @@
     paintThemeBtn();
   };
   paintThemeBtn();
+
+  // ---- 24시간/12시간 ----
+  const paintClockBtn = () => { $("#clock").textContent = h12 ? "24시간" : "오전·오후"; };
+  $("#clock").onclick = () => {
+    h12 = !h12;
+    localStorage.setItem("h12", h12 ? "1" : "0");
+    paintClockBtn();
+    if (data) { const keep = wrapEl.scrollLeft; render(); fitRows(); wrapEl.scrollLeft = keep; markDay(); }
+  };
+  paintClockBtn();
 
   // ---- 시작 ----
   fetch("data/schedule.json", { cache: "no-cache" })

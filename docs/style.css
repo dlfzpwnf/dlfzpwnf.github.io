@@ -213,7 +213,8 @@ a { color: inherit; }
   color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
-.ticks span { position: absolute; top: 2px; transform: translateX(-50%); }
+.ticks span { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; }
+.ticks small { font-size: .85em; margin-right: 1px; }
 
 /* member name column */
 .who {
