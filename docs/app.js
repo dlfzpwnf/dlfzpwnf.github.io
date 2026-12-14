@@ -287,7 +287,6 @@
       win = timeWindow(data.members);
       dates = Array.from({ length: 7 }, (_, i) => addDays(data.week.start, i));
       $("#range").textContent = `${data.week.start.replaceAll("-", ".")} – ${md(data.week.end)}`;
-      if (data.source) $("#src").href = data.source;
 
       const today = nowKST().date;
       todayIdx = dates.indexOf(today);

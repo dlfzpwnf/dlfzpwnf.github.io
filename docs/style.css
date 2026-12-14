@@ -174,7 +174,7 @@ a { color: inherit; }
 
 /* ---------- board ---------- */
 .board-wrap {
-  margin: 0 20px;
+  margin: 0 20px 20px;
   border-radius: 16px;
   background: var(--surface);
   border: 1px solid var(--line-strong);
@@ -449,12 +449,6 @@ a { color: inherit; }
 a.label, a.pill { color: inherit; text-decoration: none; cursor: pointer; }
 a.pill:hover b, a.label:hover .t { text-decoration: underline; text-underline-offset: 2px; }
 
-/* ---------- footer ---------- */
-.foot {
-  padding: 12px 28px 18px;
-  font-size: 11px;
-  color: var(--muted);
-}
 
 @media (max-width: 720px) {
   :root { --name-w: 70px; --day-min: 150px; }
@@ -463,9 +457,8 @@ a.pill:hover b, a.label:hover .t { text-decoration: underline; text-underline-of
   .meta { align-items: flex-start; text-align: left; }
   .legend { padding: 4px 16px 10px; gap: 10px; }
   .lg.hint { margin-left: 0; }
-  .board-wrap { margin: 0 8px; }
+  .board-wrap { margin: 0 8px 12px; }
   .who { flex-direction: column; justify-content: center; gap: 2px; padding: 4px; }
   .ava { width: 40px; height: 40px; }
   .name { font-size: calc(10px * var(--fs)); text-align: center; }
-  .foot { padding: 14px 16px 24px; }
 }
