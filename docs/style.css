@@ -474,6 +474,10 @@ a.pill:hover b, a.label:hover .t { text-decoration: underline; text-underline-of
   .who:hover .go, .who:focus-within .go { opacity: 0; transform: scale(0.9); pointer-events: none; }
   .who.is-focus .go { opacity: 1; transform: scale(1); pointer-events: auto; }
   .who:focus { outline: none; }
+  /* 화면보다 긴 방송명은 펼칠 때 줄바꿈 */
+  .label.wrapped { width: max-content; white-space: normal; bottom: auto; min-height: calc(100% - 14px); padding-top: 6px; padding-bottom: 6px; }
+  .label.wrapped.lane-a, .label.wrapped.lane-b { min-height: 0; }
+  .pill.wrapped { width: max-content; right: auto; white-space: normal; height: auto; min-height: calc(24px * var(--fs)); border-radius: 12px; padding: 4px 10px; }
 }
 
 @media (max-width: 720px) {
