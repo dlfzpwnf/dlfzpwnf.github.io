@@ -439,12 +439,14 @@ a { color: inherit; }
 .hcell .nowline { top: auto; height: calc(18px * var(--fs)); bottom: 0; }
 
 /* ---------- focus mode ---------- */
-.board.focus .who:not(.is-focus),
+/* 이름 칸은 배경은 불투명하게 두고 안쪽만 흐리게 (뒤로 지나가는 글자가 비치지 않게) */
+.board.focus .who:not(.is-focus) > *,
 .board.focus .cell:not(.is-focus) {
   opacity: 0.16;
   filter: grayscale(0.85);
 }
-[data-theme="light"] .board.focus .who:not(.is-focus),
+.board.focus .who:not(.is-focus) { background-image: none; }
+[data-theme="light"] .board.focus .who:not(.is-focus) > *,
 [data-theme="light"] .board.focus .cell:not(.is-focus) { opacity: 0.22; }
 .board.focus .who.is-focus .ava { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 35%, transparent); }
 
@@ -453,8 +455,50 @@ a.label, a.pill { color: inherit; text-decoration: none; cursor: pointer; }
 a.pill:hover b, a.label:hover .t { text-decoration: underline; text-underline-offset: 2px; }
 
 
+/* 모바일 요일 바 (데스크톱에선 숨김) */
+.daynav { display: none; }
+
+/* 터치 기기: 아바타 전체를 덮는 X 오버레이 대신, 선택된 라이버에만 작은 X 배지 */
+@media (hover: none) {
+  .go {
+    inset: auto;
+    top: -6px;
+    right: -6px;
+    width: 22px;
+    height: 22px;
+    font-size: 0;
+    background: #000;
+    border: 2px solid var(--c);
+  }
+  .go svg { width: 11px; height: 11px; }
+  .who:hover .go, .who:focus-within .go { opacity: 0; transform: scale(0.9); pointer-events: none; }
+  .who.is-focus .go { opacity: 1; transform: scale(1); pointer-events: auto; }
+  .who:focus { outline: none; }
+}
+
 @media (max-width: 720px) {
   :root { --name-w: 70px; --day-min: 150px; }
+  /* 하루씩 보기: 요일 칸 = 화면 폭, 좌우로 넘기면 요일 단위로 딱 맞춰 멈춤 */
+  .board { grid-template-columns: var(--name-w) repeat(7, var(--day-w, 280px)); min-width: calc(var(--name-w) + 7 * var(--day-w, 280px)); }
+  .board-wrap { scroll-snap-type: x mandatory; scroll-padding-left: var(--name-w); overscroll-behavior-x: contain; }
+  .hcell[data-day] { scroll-snap-align: start; }
+  .daynav { display: flex; gap: 4px; margin: 0 8px 8px; }
+  .daynav button {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 0 5px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    line-height: 1.15;
+    cursor: pointer;
+  }
+  .daynav b { display: block; font-size: calc(13px * var(--fs)); }
+  .daynav span { font-size: calc(10px * var(--fs)); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .daynav .today b { color: var(--today); }
+  .daynav .on { background: color-mix(in srgb, var(--today) 22%, var(--surface)); border-color: var(--today); }
   body { justify-content: flex-start; }
   .top { padding: 18px 16px 6px; }
   .meta { align-items: flex-start; text-align: left; }

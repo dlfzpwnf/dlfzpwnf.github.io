@@ -245,9 +245,39 @@
     const avail = innerHeight - other - head - 4;
     const h = Math.max(minH, Math.min(maxH, Math.floor(avail / data.members.length)));
     document.documentElement.style.setProperty("--row-h", h + "px");
+    layoutMobile();
     requestAnimationFrame(makeRoomForSpill);
   }
   addEventListener("resize", fitRows);
+
+  // ---- 모바일: 하루씩 보기 + 요일 바 ----
+  const mobile = matchMedia("(max-width: 720px)");
+  const wrapEl = board.parentElement;
+  const dayW = () => board.querySelector('.hcell[data-day="0"]')?.offsetWidth || 1;
+  const shownDay = () => Math.max(0, Math.min(6, Math.round(wrapEl.scrollLeft / dayW())));
+  function layoutMobile() {
+    if (!mobile.matches) { document.documentElement.style.removeProperty("--day-w"); return; }
+    const keep = shownDay();
+    const nameW = board.querySelector(".hcell.corner")?.offsetWidth || 70;
+    document.documentElement.style.setProperty("--day-w", wrapEl.clientWidth - nameW + "px");
+    wrapEl.scrollLeft = keep * dayW();
+    markDay();
+  }
+  function scrollToDay(d, smooth) {
+    wrapEl.scrollTo({ left: d * dayW(), behavior: smooth ? "smooth" : "auto" });
+  }
+  function buildDaynav() {
+    const nav = $("#daynav");
+    nav.innerHTML = dates.map((iso, d) =>
+      `<button type="button" data-day="${d}"${d === todayIdx ? ' class="today"' : ""}><b>${DAYS[d]}</b><span>${md(iso)}</span></button>`).join("");
+    nav.onclick = (e) => { const b = e.target.closest("button"); if (b) scrollToDay(+b.dataset.day, true); };
+  }
+  function markDay() {
+    if (!mobile.matches) return;
+    const d = shownDay();
+    $("#daynav").querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.day === d));
+  }
+  wrapEl.addEventListener("scroll", markDay, { passive: true });
 
   // ---- 글자 크기 ----
   const FS_STEPS = [0.85, 1, 1.15, 1.3, 1.5];
@@ -296,11 +326,15 @@
         s.textContent = "이번 주 스케줄이 아직 반영되지 않았어요. 지난주 스케줄을 보여주고 있어요.";
       }
       render();
+      buildDaynav();
       setFs(curFs());
       // 화면이 좁아 가로 스크롤이 생기면 오늘 칸이 보이게
       const th = board.querySelector(".hcell.today");
       const wrap = board.parentElement;
-      if (th && wrap.scrollWidth > wrap.clientWidth) {
+      if (mobile.matches) {
+        scrollToDay(todayIdx >= 0 ? todayIdx : 0);
+        markDay();
+      } else if (th && wrap.scrollWidth > wrap.clientWidth) {
         const nameW = board.querySelector(".hcell.corner").offsetWidth;
         wrap.scrollLeft = Math.max(0, th.offsetLeft - nameW - 8);
       }
