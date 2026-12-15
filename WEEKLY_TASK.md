@@ -23,6 +23,7 @@ python -I scripts/fetch_schedule.py
 - `week`, `source_upload`(= fetch 결과의 upload_date), `updated`(지금 시각, +09:00) 갱신.
 - 같은 내용을 `docs/data/archive/<week.start>.json` 에도 저장. (지난 기록 보기용. 예전 주 파일은 지우거나 고치지 않는다. `archive/index.json` 은 validate.py 가 자동으로 만든다.)
 - 애매한 글자는 이미지를 확대해서 다시 확인한다. 추측으로 채우지 않는다.
+- `work/x_pending.md` 가 있으면 (매일 X 확인 작업이 미뤄 둔 다음 주 변경): 이번 주에 해당하는 항목을 `note: "X 공지: …"` 와 함께 반영하고, 반영한 줄은 파일에서 지운다. (X_DAILY_TASK.md 4번 규칙과 같게)
 
 ## 4. 검사 후 배포
 ```
