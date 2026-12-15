@@ -436,7 +436,7 @@ a { color: inherit; }
 /* now line (today column) */
 .nowline {
   position: absolute;
-  top: 0; bottom: 0;
+  top: 0; bottom: -1px;               /* 아래 칸막이(border) 위까지 덮기 */
   width: 2px;
   margin-left: -1px;
   background: var(--today);
@@ -444,7 +444,9 @@ a { color: inherit; }
   pointer-events: none;
   z-index: 1;
 }
-.hcell .nowline { top: auto; height: calc(18px * var(--fs)); bottom: 0; }
+.hcell .nowline { top: auto; height: calc(18px * var(--fs) + 1px); bottom: -1px; }
+/* 칸(.cell)은 오른쪽 border 1px만큼 안쪽이 좁다 → 머리 눈금도 같은 폭으로 맞춰 막대·눈금이 어긋나지 않게 */
+.hcell[data-day] .ticks { margin-right: 1px; }
 
 /* ---------- focus mode ---------- */
 /* 이름 칸은 배경은 불투명하게 두고 안쪽만 흐리게 (뒤로 지나가는 글자가 비치지 않게) */
