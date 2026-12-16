@@ -321,27 +321,26 @@
   // 모바일 가로 넘김은 직접 처리한다 (CSS touch-action: pan-y).
   // 처음 움직인 방향이 확실히 가로일 때만 요일을 넘기고, 세로로 내리는 중엔 옆 요일로 새지 않는다.
   // 펼친 상태에서: 왼쪽으로 밀기(다음 날 쪽) → 접고 다음 요일 / 반대 → 접고 원래 요일.
-  // 세로 스크롤이 0.3초 이상 이어졌으면 손을 뗀 뒤 0.7초 동안은 가로 넘김을 받지 않는다.
-  let sw = null, lastSwipe = 0, lastV = 0, lastTop = 0, vRun = 0, vLock = 0;
+  // 세로로 움직였으면(관성 포함) 끝난 뒤 0.5초 동안은 가로 넘김을 받지 않는다.
+  let sw = null, lastSwipe = 0, lastTop = 0, vLock = 0;
   board.parentElement.addEventListener("scroll", () => {
     if (wrapEl.scrollTop === lastTop) return;
-    const now = Date.now();
-    if (now - lastV > 300) vRun = now;            // 잠깐 멈췄다 다시 내리면 새로 잰다
-    lastTop = wrapEl.scrollTop; lastV = now;      // 세로 스크롤(관성 포함) 시각
+    lastTop = wrapEl.scrollTop;
+    if (!sw && Date.now() < vLock) vLock = Date.now() + 500;   // 세로로 밀고 뗀 뒤 관성으로 미끄러지는 동안 연장
   }, { passive: true });
   board.parentElement.addEventListener("touchstart", (e) => {
     if (autoTo !== null) { clearTimeout(autoTimer); autoTo = null; }   // 손가락이 닿으면 자동 이동은 멈춘다
     if (!mobile.matches || e.touches.length !== 1 || (sorting && e.target.closest(".who"))) { sw = null; return; }
     const t = e.touches[0];
     // 방금까지 세로로 스크롤 중(관성 포함)이었다면 이번 손짓은 세로로만 본다
-    const vBusy = Date.now() < vLock || Date.now() - lastV < 450 || wrapEl.scrollTop !== lastTop;
-    sw = { x: t.clientX, y: t.clientY, t: Date.now(), left: wrapEl.scrollLeft, base: openDay ?? pinDay ?? shownDay(), axis: vBusy ? "y" : null, dx: 0, dy: 0 };
+    const vBusy = Date.now() < vLock;
+    sw = { top: wrapEl.scrollTop, x: t.clientX, y: t.clientY, t: Date.now(), left: wrapEl.scrollLeft, base: openDay ?? pinDay ?? shownDay(), axis: vBusy ? "y" : null, dx: 0, dy: 0 };
   }, { passive: true });
   board.parentElement.addEventListener("touchmove", (e) => {
     if (!sw || e.touches.length !== 1) return;
     const t = e.touches[0];
     const dx = t.clientX - sw.x, dy = t.clientY - sw.y;
-    if (!sw.axis && Math.hypot(dx, dy) > 14) sw.axis = Math.abs(dx) > Math.abs(dy) * 2.2 ? "x" : "y";
+    if (!sw.axis && Math.hypot(dx, dy) > 12) sw.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
     sw.dy = dy;
     if (sw.axis !== "x") return;
     sw.dx = dx;
@@ -351,14 +350,15 @@
   const swipeEnd = () => {
     const g = sw;
     sw = null;
-    const now = Date.now();
-    if (now - lastV < 200 && lastV - vRun >= 300) vLock = now + 700;   // 길게 내리다 뗐으면 0.7초 잠금
-    if (!g || g.axis !== "x") return;
+    if (!g) return;
+    // 실제로 세로로 24px 넘게 움직였을 때만 잠근다 (가로로 밀다 살짝 흔들린 건 무시)
+    if (g.axis !== "x" && Math.abs(wrapEl.scrollTop - g.top) > 24) vLock = Date.now() + 500;
+    if (g.axis !== "x") return;
     lastSwipe = Date.now();
     const ax = Math.abs(g.dx), ay = Math.abs(g.dy);
     const fast = ax > 35 && Date.now() - g.t < 250;
     // 가로로 시작했어도 끝까지 세로로 많이 움직였으면 넘기지 않고 제자리로
-    const step = (ax > 60 || fast) && ax > ay * 1.8 ? (g.dx < 0 ? 1 : -1) : 0;
+    const step = (ax > 60 || fast) && ax > ay * 1.2 ? (g.dx < 0 ? 1 : -1) : 0;
     if (openDay !== null) { closeOpen(step > 0 ? Math.min(6, openDay + 1) : openDay); return; }
     const to = Math.max(0, Math.min(maxStart(), g.base + step));
     autoScroll(to * dayW(), to);
