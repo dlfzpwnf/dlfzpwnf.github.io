@@ -321,7 +321,7 @@
   // 모바일 가로 넘김은 직접 처리한다 (CSS touch-action: pan-y).
   // 처음 움직인 방향이 확실히 가로일 때만 요일을 넘기고, 세로로 내리는 중엔 옆 요일로 새지 않는다.
   // 펼친 상태에서: 왼쪽으로 밀기(다음 날 쪽) → 접고 다음 요일 / 반대 → 접고 원래 요일.
-  // 세로 스크롤이 0.7초 이상 이어졌으면 손을 뗀 뒤 0.7초 동안은 가로 넘김을 받지 않는다.
+  // 세로 스크롤이 0.3초 이상 이어졌으면 손을 뗀 뒤 0.7초 동안은 가로 넘김을 받지 않는다.
   let sw = null, lastSwipe = 0, lastV = 0, lastTop = 0, vRun = 0, vLock = 0;
   board.parentElement.addEventListener("scroll", () => {
     if (wrapEl.scrollTop === lastTop) return;
@@ -352,7 +352,7 @@
     const g = sw;
     sw = null;
     const now = Date.now();
-    if (now - lastV < 200 && lastV - vRun >= 700) vLock = now + 700;   // 길게 내리다 뗐으면 0.7초 잠금
+    if (now - lastV < 200 && lastV - vRun >= 300) vLock = now + 700;   // 길게 내리다 뗐으면 0.7초 잠금
     if (!g || g.axis !== "x") return;
     lastSwipe = Date.now();
     const ax = Math.abs(g.dx), ay = Math.abs(g.dy);
