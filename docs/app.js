@@ -321,16 +321,20 @@
   // 모바일 가로 넘김은 직접 처리한다 (CSS touch-action: pan-y).
   // 처음 움직인 방향이 확실히 가로일 때만 요일을 넘기고, 세로로 내리는 중엔 옆 요일로 새지 않는다.
   // 펼친 상태에서: 왼쪽으로 밀기(다음 날 쪽) → 접고 다음 요일 / 반대 → 접고 원래 요일.
-  let sw = null, lastSwipe = 0, lastV = 0, lastTop = 0;
+  // 세로 스크롤이 0.7초 이상 이어졌으면 손을 뗀 뒤 0.7초 동안은 가로 넘김을 받지 않는다.
+  let sw = null, lastSwipe = 0, lastV = 0, lastTop = 0, vRun = 0, vLock = 0;
   board.parentElement.addEventListener("scroll", () => {
-    if (wrapEl.scrollTop !== lastTop) { lastTop = wrapEl.scrollTop; lastV = Date.now(); }   // 세로 스크롤(관성 포함) 시각
+    if (wrapEl.scrollTop === lastTop) return;
+    const now = Date.now();
+    if (now - lastV > 300) vRun = now;            // 잠깐 멈췄다 다시 내리면 새로 잰다
+    lastTop = wrapEl.scrollTop; lastV = now;      // 세로 스크롤(관성 포함) 시각
   }, { passive: true });
   board.parentElement.addEventListener("touchstart", (e) => {
     if (autoTo !== null) { clearTimeout(autoTimer); autoTo = null; }   // 손가락이 닿으면 자동 이동은 멈춘다
     if (!mobile.matches || e.touches.length !== 1 || (sorting && e.target.closest(".who"))) { sw = null; return; }
     const t = e.touches[0];
     // 방금까지 세로로 스크롤 중(관성 포함)이었다면 이번 손짓은 세로로만 본다
-    const vBusy = Date.now() - lastV < 450 || wrapEl.scrollTop !== lastTop;
+    const vBusy = Date.now() < vLock || Date.now() - lastV < 450 || wrapEl.scrollTop !== lastTop;
     sw = { x: t.clientX, y: t.clientY, t: Date.now(), left: wrapEl.scrollLeft, base: openDay ?? pinDay ?? shownDay(), axis: vBusy ? "y" : null, dx: 0, dy: 0 };
   }, { passive: true });
   board.parentElement.addEventListener("touchmove", (e) => {
@@ -347,6 +351,8 @@
   const swipeEnd = () => {
     const g = sw;
     sw = null;
+    const now = Date.now();
+    if (now - lastV < 200 && lastV - vRun >= 700) vLock = now + 700;   // 길게 내리다 뗐으면 0.7초 잠금
     if (!g || g.axis !== "x") return;
     lastSwipe = Date.now();
     const ax = Math.abs(g.dx), ay = Math.abs(g.dy);
