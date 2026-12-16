@@ -89,6 +89,14 @@
 
   let data, win, dates, todayIdx = -1;
 
+  // 사용자가 정한 멤버 순서 (브라우저에 저장). 목록에 없는 멤버는 원래 순서대로 뒤에
+  const getOrder = () => { try { return JSON.parse(localStorage.getItem("order")) || []; } catch { return []; } };
+  function ordered() {
+    const o = getOrder();
+    const rank = (id) => { const i = o.indexOf(id); return i < 0 ? 1e4 : i; };
+    return data.members.map((m, i) => [m, i]).sort((a, b) => rank(a[0].id) - rank(b[0].id) || a[1] - b[1]).map((x) => x[0]);
+  }
+
   function render() {
     const [lo, hi] = win;
     const span = hi - lo;
@@ -111,7 +119,7 @@
 
     const gridLines = ticks.map((t) => `<i style="left:${pct(t)}%"></i>`).join("");
 
-    data.members.forEach((m) => {
+    ordered().forEach((m) => {
       const who = el("div", "who");
       who.style.setProperty("--c", m.color);
       who.dataset.id = m.id;
@@ -299,6 +307,7 @@
   });
   document.addEventListener("click", (e) => {
     if (!touch.matches) return;
+    if (Date.now() - lastSwipe < 400) { e.preventDefault(); e.stopPropagation(); return; }  // 옆으로 넘긴 직후의 탭은 무시
     const a = e.target.closest("a.label, a.pill");
     if (!a) { if (openDay !== null) closeOpen(e.target.closest("#daynav") ? null : undefined); return; }
     if (a.classList.contains("open")) { closeOpen(); return; } // 두 번째 탭: 링크 그대로 이동
@@ -306,27 +315,46 @@
     collapse();
     openMobile(a);
   }, true);
-  // 걸친 상태에서 손가락으로 밀면: 오른쪽 → 다음 요일, 왼쪽 → 원래 요일
-  let swipeFrom = null;
-  board.parentElement.addEventListener("touchstart", () => {
-    swipeFrom = openDay !== null ? wrapEl.scrollLeft : null;
+  // 모바일 가로 넘김은 직접 처리한다 (CSS touch-action: pan-y).
+  // 처음 움직인 방향이 확실히 가로일 때만 요일을 넘기고, 세로로 내리는 중엔 옆 요일로 새지 않는다.
+  // 펼친 상태에서: 왼쪽으로 밀기(다음 날 쪽) → 접고 다음 요일 / 반대 → 접고 원래 요일.
+  let sw = null, lastSwipe = 0;
+  board.parentElement.addEventListener("touchstart", (e) => {
     if (autoTo !== null) { clearTimeout(autoTimer); autoTo = null; }   // 손가락이 닿으면 자동 이동은 멈춘다
+    if (!mobile.matches || e.touches.length !== 1) { sw = null; return; }
+    const t = e.touches[0];
+    sw = { x: t.clientX, y: t.clientY, t: Date.now(), left: wrapEl.scrollLeft, base: openDay ?? pinDay ?? shownDay(), axis: null, dx: 0 };
   }, { passive: true });
-  board.parentElement.addEventListener("touchend", () => {
-    if (swipeFrom === null || openDay === null) return;
-    const dx = wrapEl.scrollLeft - swipeFrom;
-    swipeFrom = null;
-    if (Math.abs(dx) < 8) return;                 // 그냥 탭: click 에서 처리
-    const from = openDay;
-    closeOpen(dx > 0 ? Math.min(6, from + 1) : from);
+  board.parentElement.addEventListener("touchmove", (e) => {
+    if (!sw || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+    if (!sw.axis && Math.hypot(dx, dy) > 10) sw.axis = Math.abs(dx) > Math.abs(dy) * 1.5 ? "x" : "y";
+    if (sw.axis !== "x") return;
+    sw.dx = dx;
+    wrapEl.style.scrollSnapType = "none";
+    wrapEl.scrollLeft = sw.left - dx;               // 손가락을 따라 옆으로
   }, { passive: true });
+  const swipeEnd = () => {
+    const g = sw;
+    sw = null;
+    if (!g || g.axis !== "x") return;
+    lastSwipe = Date.now();
+    const fast = Math.abs(g.dx) > 20 && Date.now() - g.t < 250;
+    const step = Math.abs(g.dx) > 50 || fast ? (g.dx < 0 ? 1 : -1) : 0;
+    if (openDay !== null) { closeOpen(step > 0 ? Math.min(6, openDay + 1) : openDay); return; }
+    const to = Math.max(0, Math.min(maxStart(), g.base + step));
+    autoScroll(to * dayW(), to);
+  };
+  board.parentElement.addEventListener("touchend", swipeEnd, { passive: true });
+  board.parentElement.addEventListener("touchcancel", swipeEnd, { passive: true });
   board.parentElement.addEventListener("scroll", () => {
     if (autoTo !== null) {
       if (Math.abs(wrapEl.scrollLeft - autoTo) <= 1) finishAuto();
       return;
     }
     // 손가락 없이 생긴 스크롤(트랙패드 등)로 펼친 게 밀려나면 접기만 한다
-    if (openDay !== null && swipeFrom === null && wrapEl.style.scrollSnapType !== "none") closeOpen(null);
+    if (openDay !== null && !sw && wrapEl.style.scrollSnapType !== "none") closeOpen(null);
   }, { passive: true });
 
   // ---- 초상화 클릭 → 해당 라이버만 보기 ----
@@ -382,9 +410,19 @@
     let other = 0;
     for (const el of document.body.children) if (el !== wrap && el.offsetParent !== null) other += el.offsetHeight;
     const avail = innerHeight - other - head - 4;
-    const h = Math.max(minH, Math.min(maxH, Math.floor(avail / data.members.length)));
+    const n = data.members.length;
+    const mode = curRowH();
+    let h;
+    if (mode === "fit") {
+      const cs = getComputedStyle(wrap);
+      const edge = parseFloat(cs.marginBottom) + wrap.offsetHeight - wrap.clientHeight;   // 아래 여백 + 테두리 + 가로 스크롤바
+      const top = wrap.getBoundingClientRect().top + scrollY;
+      h = Math.max(20, Math.floor((innerHeight - top - head - edge - 1) / n));   // 스크롤 없이 전원이 한 화면에
+    } else if (mode !== "auto") h = mode;
+    else h = Math.max(minH, Math.min(maxH, Math.floor(avail / n)));
     document.documentElement.style.setProperty("--row-h", h + "px");
-    layoutMobile();
+    document.documentElement.classList.toggle("rows-tight", h < 40 * fs);
+    layoutDays();
     requestAnimationFrame(makeRoomForSpill);
   }
   addEventListener("resize", fitRows);
@@ -394,11 +432,23 @@
   const wrapEl = board.parentElement;
   const dayW = () => board.querySelector('.hcell[data-day="0"]')?.offsetWidth || 1;
   const shownDay = () => Math.max(0, Math.min(6, Math.round(wrapEl.scrollLeft / dayW())));
-  function layoutMobile() {
-    if (!mobile.matches) { document.documentElement.style.removeProperty("--day-w"); return; }
+  // 한 화면에 보이는 요일 수 (휴대폰 기본 1, PC 기본 7 = 화면 폭에 맞춤)
+  const daysKey = () => (mobile.matches ? "days-m" : "days-d");
+  const curDays = () => parseFloat(localStorage.getItem(daysKey())) || (mobile.matches ? 1 : 7);
+  const maxStart = () => Math.max(0, Math.min(6, Math.ceil(7 - curDays() - 1e-9)));
+  function layoutDays() {
+    const root = document.documentElement;
+    const n = curDays();
+    if (!mobile.matches && n >= 7) {
+      root.style.removeProperty("--day-w");
+      root.classList.remove("fixed-days", "narrow-days");
+      return;
+    }
     const keep = shownDay();
     const nameW = board.querySelector(".hcell.corner")?.offsetWidth || 70;
-    document.documentElement.style.setProperty("--day-w", wrapEl.clientWidth - nameW + "px");
+    root.style.setProperty("--day-w", Math.max(60, (wrapEl.clientWidth - nameW) / n) + "px");
+    root.classList.toggle("fixed-days", !mobile.matches);
+    root.classList.toggle("narrow-days", (wrapEl.clientWidth - nameW) / n < 200);
     wrapEl.scrollLeft = keep * dayW();
     markDay();
   }
@@ -415,7 +465,8 @@
   function markDay() {
     if (!mobile.matches) return;
     const d = pinDay ?? shownDay();      // 방송명 펼쳐서 살짝 밀린 동안·자동 이동 중엔 그 요일 유지
-    $("#daynav").querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.day === d));
+    const k = Math.max(1, Math.floor(curDays() + 1e-9));   // 여러 날이 보이면 보이는 날 모두 표시
+    $("#daynav").querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.day >= d && +b.dataset.day < d + k));
   }
   wrapEl.addEventListener("scroll", markDay, { passive: true });
 
@@ -455,9 +506,62 @@
     h12 = !h12;
     localStorage.setItem("h12", h12 ? "1" : "0");
     paintClockBtn();
-    if (data) { const keep = wrapEl.scrollLeft; render(); fitRows(); wrapEl.scrollLeft = keep; markDay(); }
+    rerender();
   };
   paintClockBtn();
+  function rerender() {
+    if (!data) return;
+    const keep = wrapEl.scrollLeft;
+    render(); fitRows(); wrapEl.scrollLeft = keep; markDay();
+  }
+
+  // ---- 보기 설정: 칸 높이 / 보이는 요일 수 / 멤버 순서 ----
+  const curRowH = () => { const v = localStorage.getItem("rowh"); return v === "fit" ? "fit" : +v || "auto"; };
+  const dlg = $("#viewdlg");
+  function paintView() {
+    const mode = curRowH();
+    dlg.querySelectorAll("[data-rowh]").forEach((b) => b.classList.toggle("on", b.dataset.rowh === mode));
+    const h = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--row-h")) || 62;
+    $("#rowh").value = h;
+    $("#rowh-v").textContent = (mode === "auto" ? "자동 · " : mode === "fit" ? "한 화면 · " : "") + h + "px";
+    $("#days").value = curDays();
+    $("#days-v").textContent = curDays() + "일" + (!mobile.matches && curDays() >= 7 ? " (화면 맞춤)" : "");
+    if (!data) return;
+    const list = ordered();
+    $("#order-list").innerHTML = list.map((m, i) => `<li data-id="${esc(m.id)}" style="--c:${esc(m.color)}">
+      <img src="img/${esc(m.id)}.webp" alt=""><span class="nm">${esc(m.name)}</span>
+      <button type="button" data-mv="top"${i ? "" : " disabled"} aria-label="${esc(m.name)} 맨 위로">맨 위</button>
+      <button type="button" data-mv="-1"${i ? "" : " disabled"} aria-label="${esc(m.name)} 위로">▲</button>
+      <button type="button" data-mv="1"${i < list.length - 1 ? "" : " disabled"} aria-label="${esc(m.name)} 아래로">▼</button></li>`).join("");
+  }
+  $("#view").onclick = () => { paintView(); dlg.showModal(); };
+  $("#vd-close").onclick = () => dlg.close();
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });   // 바깥(어두운 곳) 누르면 닫기
+  dlg.querySelectorAll("[data-rowh]").forEach((b) => (b.onclick = () => {
+    localStorage.setItem("rowh", b.dataset.rowh);
+    fitRows(); paintView();
+  }));
+  $("#rowh").oninput = (e) => {
+    localStorage.setItem("rowh", e.target.value);
+    fitRows(); paintView();
+  };
+  $("#days").oninput = (e) => {
+    localStorage.setItem(daysKey(), e.target.value);
+    fitRows(); paintView();
+  };
+  $("#order-list").onclick = (e) => {
+    const b = e.target.closest("button[data-mv]");
+    if (!b) return;
+    const ids = ordered().map((m) => m.id);
+    const id = b.closest("li").dataset.id;
+    const i = ids.indexOf(id);
+    ids.splice(i, 1);
+    ids.splice(b.dataset.mv === "top" ? 0 : Math.max(0, i + +b.dataset.mv), 0, id);
+    localStorage.setItem("order", JSON.stringify(ids));
+    rerender(); paintView();
+    dlg.querySelector(`li[data-id="${CSS.escape(id)}"] button[data-mv="${b.dataset.mv}"]`)?.focus();
+  };
+  $("#order-reset").onclick = () => { localStorage.removeItem("order"); rerender(); paintView(); };
 
   // ---- 시작 / 주 이동 ----
   let weeks = [], latest = null, weekI = -1, started = false;

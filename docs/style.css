@@ -150,6 +150,45 @@ a { color: inherit; }
 }
 .icon-btn svg { width: 14px; height: 14px; }
 
+/* 보기 설정 창 */
+.viewdlg {
+  width: min(420px, calc(100% - 24px));
+  max-height: 85vh;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--pop);
+  color: var(--text);
+  box-shadow: var(--pop-shadow);
+  font-size: 13px;
+}
+.viewdlg::backdrop { background: rgba(0, 0, 0, 0.45); }
+.vd-head {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; background: var(--pop); border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.vd-x { border: 0; background: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 4px 6px; }
+.viewdlg section { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.viewdlg section:last-child { border-bottom: 0; }
+.viewdlg h3 { margin: 0 0 8px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.viewdlg output { color: var(--today); font-variant-numeric: tabular-nums; }
+.viewdlg input[type="range"] { width: 100%; accent-color: var(--today); }
+.vd-opts { margin-bottom: 6px; }
+.vd-opts .seg button.on { background: color-mix(in srgb, var(--today) 22%, transparent); color: var(--text); }
+.vd-note { margin: 4px 0 0; font-size: 11px; color: var(--muted); }
+.vd-link { margin-left: auto; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.order-list { list-style: none; margin: 0; padding: 0; }
+.order-list li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.order-list img { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--c); object-fit: cover; background: #fff; flex: none; }
+.order-list .nm { flex: 1; min-width: 0; font-weight: 700; }
+.order-list button {
+  min-width: 34px; height: 30px; border: 1px solid var(--line-strong); border-radius: 8px;
+  background: transparent; color: var(--text); font: inherit; font-size: 12px; cursor: pointer;
+}
+.order-list button:disabled { opacity: 0.25; cursor: default; }
+
 .legend {
   display: flex;
   gap: 18px;
@@ -222,6 +261,7 @@ a { color: inherit; }
 }
 .ticks span { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; }
 .ticks small { font-size: .85em; margin-right: 1px; }
+:root.narrow-days .ticks small { display: none; }   /* 요일 칸이 좁으면 오전/오후 글자는 빼고 숫자만 */
 
 /* member name column */
 .who {
@@ -244,8 +284,8 @@ a { color: inherit; }
 }
 .ava {
   position: relative;
-  width: clamp(44px, calc(var(--row-h) - 16px), 64px);
-  height: clamp(44px, calc(var(--row-h) - 16px), 64px);
+  width: clamp(18px, calc(var(--row-h) - 16px), 64px);
+  height: clamp(18px, calc(var(--row-h) - 16px), 64px);
   flex: none;
   border-radius: 50%;
   padding: 2px;
@@ -465,6 +505,17 @@ a.label, a.pill { color: inherit; text-decoration: none; cursor: pointer; }
 :root:not(.touch) a.pill:hover b, :root:not(.touch) a.label:hover .t { text-decoration: underline; text-underline-offset: 2px; }
 
 
+/* 줄 높이를 낮게 했을 때: 시간·제목을 한 줄로 */
+:root.rows-tight .bar, :root.rows-tight .label { top: 2px; bottom: 2px; }
+:root.rows-tight .label { flex-direction: row; align-items: center; justify-content: flex-start; gap: 4px; }
+:root.rows-tight .bar.lane-a, :root.rows-tight .label.lane-a { top: 1px; bottom: 50%; }
+:root.rows-tight .bar.lane-b, :root.rows-tight .label.lane-b { top: 50%; bottom: 1px; }
+:root.rows-tight .pill { top: 3px; height: calc(var(--row-h) - 7px); }
+:root.rows-tight .ava { width: calc(var(--row-h) - 8px); height: calc(var(--row-h) - 8px); }
+:root:not(.touch).rows-tight .label:hover, :root:not(.touch).rows-tight .label:focus, :root.rows-tight .label.open { bottom: auto; min-height: calc(100% - 4px); }
+/* PC에서 보이는 요일 수를 고른 경우 */
+:root.fixed-days .board { grid-template-columns: var(--name-w) repeat(7, var(--day-w)); min-width: calc(var(--name-w) + 7 * var(--day-w)); }
+
 /* 모바일 요일 바 (데스크톱에선 숨김) */
 .daynav { display: none; }
 
@@ -494,9 +545,13 @@ a.label, a.pill { color: inherit; text-decoration: none; cursor: pointer; }
   :root { --name-w: 70px; --day-min: 150px; }
   /* 하루씩 보기: 요일 칸 = 화면 폭, 좌우로 넘기면 요일 단위로 딱 맞춰 멈춤 */
   .board { grid-template-columns: var(--name-w) repeat(7, var(--day-w, 280px)); min-width: calc(var(--name-w) + 7 * var(--day-w, 280px)); }
-  .board-wrap { scroll-snap-type: x mandatory; scroll-padding-left: var(--name-w); overscroll-behavior-x: contain; }
+  /* 가로 넘김은 스크립트가 처리 → 세로로 내리다가 옆 요일로 넘어가지 않음 */
+  .board-wrap { scroll-snap-type: x mandatory; scroll-padding-left: var(--name-w); overscroll-behavior-x: contain; touch-action: pan-y pinch-zoom; }
   .hcell[data-day] { scroll-snap-align: start; }
   .daynav { display: flex; gap: 4px; margin: 0 8px 8px; }
+  /* 페이지는 화면 높이에 고정하고 표 안에서만 세로 스크롤 (주소창 때문에 두 번 멈추던 것 방지) */
+  html, body { height: 100dvh; }
+  body { min-height: 0; }
   .daynav button {
     flex: 1;
     min-width: 0;
@@ -520,6 +575,7 @@ a.label, a.pill { color: inherit; text-decoration: none; cursor: pointer; }
   .lg.hint { margin-left: 0; }
   .board-wrap { margin: 0 8px 12px; }
   .who { flex-direction: column; justify-content: center; gap: 2px; padding: 4px; }
-  .ava { width: 40px; height: 40px; }
+  .ava { width: clamp(18px, calc(var(--row-h) - 24px), 40px); height: clamp(18px, calc(var(--row-h) - 24px), 40px); }
+  :root.rows-tight .ava { display: none; }
   .name { font-size: calc(10px * var(--fs)); text-align: center; }
 }

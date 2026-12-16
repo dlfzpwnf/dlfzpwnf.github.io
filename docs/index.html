@@ -41,6 +41,7 @@
       </span>
       <button id="clock" class="icon-btn" type="button" aria-label="24시간제/오전·오후 표기 전환"></button>
       <button id="theme" class="icon-btn" type="button" aria-label="화이트/다크 모드 전환"></button>
+      <button id="view" class="icon-btn" type="button" aria-haspopup="dialog" aria-label="멤버 순서·칸 크기 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>보기</button>
     </div>
     <div class="weeknav">
       <button id="wk-prev" type="button" aria-label="지난 주">‹</button>
@@ -52,7 +53,7 @@
 </header>
 
 <div class="legend">
-  <span class="lg"><i class="lg-bar"></i>방송 시작 → 이후는 언제 끝날지 모름</span>
+  <span class="lg"><i class="lg-bar"></i>방송 시작</span>
   <span class="lg"><i class="lg-pill"></i>게릴라 / 시간 미정</span>
   <span class="lg hint">이름을 누르면 그 라이버만 · 스케줄을 누르면 방송국으로</span>
 </div>
@@ -65,6 +66,26 @@
   <div id="board" class="board" role="table" aria-label="주간 스케줄"></div>
 </main>
 
+
+<dialog id="viewdlg" class="viewdlg" aria-label="보기 설정">
+  <div class="vd-head"><b>보기 설정</b><button id="vd-close" type="button" class="vd-x" aria-label="닫기">✕</button></div>
+  <section>
+    <h3>칸 높이 <output id="rowh-v"></output></h3>
+    <div class="vd-opts">
+      <span class="seg"><button type="button" data-rowh="auto">자동</button><button type="button" data-rowh="fit">전원 한 화면에</button></span>
+    </div>
+    <input id="rowh" type="range" min="24" max="120" step="2" aria-label="칸 높이">
+  </section>
+  <section>
+    <h3>한 화면에 보이는 요일 <output id="days-v"></output></h3>
+    <input id="days" type="range" min="1" max="7" step="0.5" aria-label="한 화면에 보이는 요일 수">
+    <p class="vd-note">휴대폰과 PC는 따로 저장돼요.</p>
+  </section>
+  <section>
+    <h3>멤버 순서 <button id="order-reset" type="button" class="vd-link">기본 순서로</button></h3>
+    <ol id="order-list" class="order-list"></ol>
+  </section>
+</dialog>
 
 <script src="app.js"></script>
 </body>
