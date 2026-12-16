@@ -87,7 +87,7 @@
     return [lo, hi];
   }
 
-  let data, win, dates, todayIdx = -1;
+  let data, win, dates, todayIdx = -1, sorting = false;
 
   // 사용자가 정한 멤버 순서 (브라우저에 저장). 목록에 없는 멤버는 원래 순서대로 뒤에
   const getOrder = () => { try { return JSON.parse(localStorage.getItem("order")) || []; } catch { return []; } };
@@ -108,7 +108,7 @@
     board.innerHTML = "";
 
     // 헤더 행
-    board.append(el("div", "hcell corner", `<div class="hday">&nbsp;</div><div class="ticks"></div>`));
+    board.append(el("div", "hcell corner", `<button type="button" class="sort-btn" aria-pressed="${sorting}">${sorting ? "완료" : "⇅ 순서"}</button>`));
     dates.forEach((iso, d) => {
       const h = el("div", "hcell" + (d % 2 ? " alt" : "") + (d === todayIdx ? " today" : ""));
       h.dataset.day = d;
@@ -119,8 +119,9 @@
 
     const gridLines = ticks.map((t) => `<i style="left:${pct(t)}%"></i>`).join("");
 
-    ordered().forEach((m) => {
+    ordered().forEach((m, r) => {
       const who = el("div", "who");
+      who.style.order = r + 1;
       who.style.setProperty("--c", m.color);
       who.dataset.id = m.id;
       who.tabIndex = 0;
@@ -138,6 +139,7 @@
 
       for (let d = 0; d < 7; d++) {
         const cell = el("div", "cell" + (d % 2 ? " alt" : "") + (d === todayIdx ? " today" : ""));
+        cell.style.order = r + 1;
         cell.style.setProperty("--c", m.color);
         cell.dataset.id = m.id;
         cell.dataset.day = d;
@@ -193,6 +195,7 @@
       }
     });
 
+    board.classList.toggle("sorting", sorting);
     drawNow();
     applyFocus();
     requestAnimationFrame(makeRoomForSpill);
@@ -321,7 +324,7 @@
   let sw = null, lastSwipe = 0;
   board.parentElement.addEventListener("touchstart", (e) => {
     if (autoTo !== null) { clearTimeout(autoTimer); autoTo = null; }   // 손가락이 닿으면 자동 이동은 멈춘다
-    if (!mobile.matches || e.touches.length !== 1) { sw = null; return; }
+    if (!mobile.matches || e.touches.length !== 1 || (sorting && e.target.closest(".who"))) { sw = null; return; }
     const t = e.touches[0];
     sw = { x: t.clientX, y: t.clientY, t: Date.now(), left: wrapEl.scrollLeft, base: openDay ?? pinDay ?? shownDay(), axis: null, dx: 0 };
   }, { passive: true });
@@ -368,6 +371,8 @@
     applyFocus();
   }
   board.addEventListener("click", (e) => {
+    if (e.target.closest(".sort-btn")) { setSorting(!sorting); return; }
+    if (sorting) return;                           // 순서 바꾸는 중엔 이름 눌러도 그 라이버만 보기 안 함
     if (e.target.closest("a")) return;             // 링크(X, 방송국)는 그대로 이동
     const who = e.target.closest(".who");
     if (who) toggleFocus(who.dataset.id);
@@ -378,6 +383,64 @@
     if (who && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleFocus(who.dataset.id); }
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && focusId) toggleFocus(focusId); });
+
+  // ---- 멤버 순서: 왼쪽 위 '순서' 버튼 → 이름 칸을 끌어서 옮기기 ----
+  // 줄은 CSS order 로만 바꿔서 끄는 도중에 다시 그리지 않는다
+  function setSorting(on) {
+    sorting = on;
+    if (on && focusId) toggleFocus(focusId);
+    board.classList.toggle("sorting", on);
+    const b = board.querySelector(".sort-btn");
+    if (b) { b.textContent = on ? "완료" : "⇅ 순서"; b.setAttribute("aria-pressed", on); }
+  }
+  function applyRowOrder(ids) {
+    ids.forEach((id, r) => board.querySelectorAll(`.who[data-id="${CSS.escape(id)}"], .cell[data-id="${CSS.escape(id)}"]`).forEach((n) => (n.style.order = r + 1)));
+  }
+  let drag = null;
+  board.addEventListener("pointerdown", (e) => {
+    if (!sorting) return;
+    const who = e.target.closest(".who");
+    if (!who || (e.pointerType === "mouse" && e.button !== 0)) return;
+    e.preventDefault();
+    try { who.setPointerCapture(e.pointerId); } catch {}
+    drag = { id: who.dataset.id, ids: ordered().map((m) => m.id), who };
+    who.classList.add("dragging");
+  });
+  board.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    drag.y = e.clientY;
+    if (!drag.raf) edgeScroll();
+    reorderAt(drag.y);
+  });
+  // 손가락을 표 위/아래 끝에 대고 있으면 그쪽으로 계속 스크롤
+  function edgeScroll() {
+    if (!drag) return;
+    const wr = wrapEl.getBoundingClientRect();
+    const head = board.querySelector(".hcell")?.offsetHeight || 50;
+    const v = drag.y < wr.top + head + 24 ? -6 : drag.y > wr.bottom - 24 ? 6 : 0;
+    if (v) { const before = wrapEl.scrollTop; wrapEl.scrollTop += v; if (wrapEl.scrollTop !== before) reorderAt(drag.y); }
+    drag.raf = requestAnimationFrame(edgeScroll);
+  }
+  function reorderAt(y) {
+    const rows = drag.ids.map((id) => board.querySelector(`.who[data-id="${CSS.escape(id)}"]`).getBoundingClientRect());
+    const others = drag.ids.filter((id) => id !== drag.id);
+    const at = drag.ids.filter((id, i) => id !== drag.id && (rows[i].top + rows[i].bottom) / 2 < y).length;
+    const next = [...others.slice(0, at), drag.id, ...others.slice(at)];
+    if (next.join() !== drag.ids.join()) {
+      drag.ids = next;
+      applyRowOrder(next);
+      localStorage.setItem("order", JSON.stringify(next));
+    }
+  }
+  const dragEnd = () => {
+    if (!drag) return;
+    cancelAnimationFrame(drag.raf);
+    drag.who.classList.remove("dragging");
+    drag = null;
+    drawNow();
+  };
+  board.addEventListener("pointerup", dragEnd);
+  board.addEventListener("pointercancel", dragEnd);
 
   // ---- 현재 시각 하이라이트 ----
   function drawNow() {

@@ -488,6 +488,27 @@ a { color: inherit; }
 /* 칸(.cell)은 오른쪽 border 1px만큼 안쪽이 좁다 → 머리 눈금도 같은 폭으로 맞춰 막대·눈금이 어긋나지 않게 */
 .hcell[data-day] .ticks { margin-right: 1px; }
 
+/* 멤버 순서 바꾸기 */
+.hcell.corner { display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+.sort-btn {
+  font: inherit; font-size: calc(11px * var(--fs)); font-weight: 700;
+  padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--line-strong); background: transparent; color: var(--muted);
+}
+.sort-btn:hover { color: var(--text); }
+.board.sorting .sort-btn { background: var(--today); border-color: var(--today); color: #fff; }
+.board.sorting .who { cursor: grab; touch-action: none; }
+.board.sorting .who::after {
+  content: "☰"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  font-size: 14px; color: var(--muted);
+}
+.board.sorting .go { display: none; }
+.board.sorting .cell { opacity: 0.45; }
+.board.sorting .who.dragging {
+  cursor: grabbing; z-index: 10;
+  box-shadow: 0 0 0 2px var(--c), var(--pop-shadow);
+}
+
 /* ---------- focus mode ---------- */
 /* 이름 칸은 배경은 불투명하게 두고 안쪽만 흐리게 (뒤로 지나가는 글자가 비치지 않게) */
 .board.focus .who:not(.is-focus) > *,
