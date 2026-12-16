@@ -321,18 +321,24 @@
   // 모바일 가로 넘김은 직접 처리한다 (CSS touch-action: pan-y).
   // 처음 움직인 방향이 확실히 가로일 때만 요일을 넘기고, 세로로 내리는 중엔 옆 요일로 새지 않는다.
   // 펼친 상태에서: 왼쪽으로 밀기(다음 날 쪽) → 접고 다음 요일 / 반대 → 접고 원래 요일.
-  let sw = null, lastSwipe = 0;
+  let sw = null, lastSwipe = 0, lastV = 0, lastTop = 0;
+  board.parentElement.addEventListener("scroll", () => {
+    if (wrapEl.scrollTop !== lastTop) { lastTop = wrapEl.scrollTop; lastV = Date.now(); }   // 세로 스크롤(관성 포함) 시각
+  }, { passive: true });
   board.parentElement.addEventListener("touchstart", (e) => {
     if (autoTo !== null) { clearTimeout(autoTimer); autoTo = null; }   // 손가락이 닿으면 자동 이동은 멈춘다
     if (!mobile.matches || e.touches.length !== 1 || (sorting && e.target.closest(".who"))) { sw = null; return; }
     const t = e.touches[0];
-    sw = { x: t.clientX, y: t.clientY, t: Date.now(), left: wrapEl.scrollLeft, base: openDay ?? pinDay ?? shownDay(), axis: null, dx: 0 };
+    // 방금까지 세로로 스크롤 중(관성 포함)이었다면 이번 손짓은 세로로만 본다
+    const vBusy = Date.now() - lastV < 450 || wrapEl.scrollTop !== lastTop;
+    sw = { x: t.clientX, y: t.clientY, t: Date.now(), left: wrapEl.scrollLeft, base: openDay ?? pinDay ?? shownDay(), axis: vBusy ? "y" : null, dx: 0, dy: 0 };
   }, { passive: true });
   board.parentElement.addEventListener("touchmove", (e) => {
     if (!sw || e.touches.length !== 1) return;
     const t = e.touches[0];
     const dx = t.clientX - sw.x, dy = t.clientY - sw.y;
-    if (!sw.axis && Math.hypot(dx, dy) > 10) sw.axis = Math.abs(dx) > Math.abs(dy) * 1.5 ? "x" : "y";
+    if (!sw.axis && Math.hypot(dx, dy) > 14) sw.axis = Math.abs(dx) > Math.abs(dy) * 2.2 ? "x" : "y";
+    sw.dy = dy;
     if (sw.axis !== "x") return;
     sw.dx = dx;
     wrapEl.style.scrollSnapType = "none";
@@ -343,8 +349,10 @@
     sw = null;
     if (!g || g.axis !== "x") return;
     lastSwipe = Date.now();
-    const fast = Math.abs(g.dx) > 20 && Date.now() - g.t < 250;
-    const step = Math.abs(g.dx) > 50 || fast ? (g.dx < 0 ? 1 : -1) : 0;
+    const ax = Math.abs(g.dx), ay = Math.abs(g.dy);
+    const fast = ax > 35 && Date.now() - g.t < 250;
+    // 가로로 시작했어도 끝까지 세로로 많이 움직였으면 넘기지 않고 제자리로
+    const step = (ax > 60 || fast) && ax > ay * 1.8 ? (g.dx < 0 ? 1 : -1) : 0;
     if (openDay !== null) { closeOpen(step > 0 ? Math.min(6, openDay + 1) : openDay); return; }
     const to = Math.max(0, Math.min(maxStart(), g.base + step));
     autoScroll(to * dayW(), to);
