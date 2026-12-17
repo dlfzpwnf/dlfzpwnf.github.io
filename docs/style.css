@@ -573,6 +573,12 @@ a.label, a.pill { color: inherit; text-decoration: none; cursor: pointer; }
   /* 페이지는 화면 높이에 고정하고 표 안에서만 세로 스크롤 (주소창 때문에 두 번 멈추던 것 방지) */
   html, body { height: 100dvh; }
   body { min-height: 0; }
+  /* 표를 아래로 내리면 위쪽 제목·설정 영역을 접어 표를 넓게, 맨 위로 올리면 다시 펼침 */
+  .fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .25s ease, opacity .2s ease; }
+  .fold-in { min-height: 0; overflow: hidden; }
+  :root.folded .fold { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+  .daynav { transition: margin-top .25s ease; }
+  :root.folded .daynav { margin-top: 8px; }
   .daynav button {
     flex: 1;
     min-width: 0;

@@ -327,7 +327,18 @@
     if (wrapEl.scrollTop === lastTop) return;
     lastTop = wrapEl.scrollTop;
     if (!sw && Date.now() < vLock) vLock = Date.now() + 500;   // 세로로 밀고 뗀 뒤 관성으로 미끄러지는 동안 연장
+    updFold();
   }, { passive: true });
+  // 휴대폰: 표를 아래로 내리면 위쪽 영역 접기, 맨 위까지 올리면 펼치기
+  const foldBox = document.querySelector(".fold");
+  function updFold() {
+    const root = document.documentElement, on = root.classList.contains("folded");
+    if (!mobile.matches) { if (on) root.classList.remove("folded"); return; }
+    const st = wrapEl.scrollTop;
+    // 접어도 계속 스크롤할 거리가 남을 때만 접는다 (접자마자 맨 위로 튕겨 다시 펼쳐지는 깜빡임 방지)
+    if (!on && st > 40 && wrapEl.scrollHeight - wrapEl.clientHeight > foldBox.offsetHeight + 40) root.classList.add("folded");
+    else if (on && st <= 0) root.classList.remove("folded");
+  }
   board.parentElement.addEventListener("touchstart", (e) => {
     if (autoTo !== null) { clearTimeout(autoTimer); autoTo = null; }   // 손가락이 닿으면 자동 이동은 멈춘다
     if (!mobile.matches || e.touches.length !== 1 || (sorting && e.target.closest(".who"))) { sw = null; return; }
@@ -486,6 +497,9 @@
     const head = board.querySelector(".hcell")?.offsetHeight || 50;
     let other = 0;
     for (const el of document.body.children) if (el !== wrap && el.offsetParent !== null) other += el.offsetHeight;
+    const foldEl = document.querySelector(".fold");
+    const foldGap = foldEl ? foldEl.firstElementChild.scrollHeight - foldEl.offsetHeight : 0;   // 접혀 있어도 펼친 기준으로 계산
+    other += foldGap;
     const avail = innerHeight - other - head - 4;
     const n = data.members.length;
     const mode = curRowH();
@@ -493,7 +507,7 @@
     if (mode === "fit") {
       const cs = getComputedStyle(wrap);
       const edge = parseFloat(cs.marginBottom) + wrap.offsetHeight - wrap.clientHeight;   // 아래 여백 + 테두리 + 가로 스크롤바
-      const top = wrap.getBoundingClientRect().top + scrollY;
+      const top = wrap.getBoundingClientRect().top + scrollY + foldGap;
       h = Math.max(20, Math.floor((innerHeight - top - head - edge - 1) / n));   // 스크롤 없이 전원이 한 화면에
     } else if (mode !== "auto") h = mode;
     else h = Math.max(minH, Math.min(maxH, Math.floor(avail / n)));
@@ -507,6 +521,7 @@
   // ---- 모바일: 하루씩 보기 + 요일 바 ----
   const mobile = matchMedia("(max-width: 720px)");
   const wrapEl = board.parentElement;
+  mobile.addEventListener("change", updFold);
   const dayW = () => board.querySelector('.hcell[data-day="0"]')?.offsetWidth || 1;
   const shownDay = () => Math.max(0, Math.min(6, Math.round(wrapEl.scrollLeft / dayW())));
   // 한 화면에 보이는 요일 수 (휴대폰 기본 1, PC 기본 7 = 화면 폭에 맞춤)
