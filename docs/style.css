@@ -427,6 +427,10 @@ a { color: inherit; }
 :root:not(.touch) .label:hover .long, :root:not(.touch) .label:focus .long, .label.open .long { display: inline; }
 :root:not(.touch) .label:hover .cut, :root:not(.touch) .label:focus .cut, .label.open .cut { display: none; }
 
+/* X 공지로 무산된 방송: 시간·제목에 취소선, 막대는 흐리게 (※ 메모는 그대로 읽히게) */
+.bar.cancelled { opacity: .25; }
+.label.cancelled .t, .label.cancelled .nm, .pill.cancelled b { text-decoration: line-through; text-decoration-thickness: 1.5px; opacity: .6; }
+
 /* guerrilla / tbd */
 .pill {
   position: absolute;

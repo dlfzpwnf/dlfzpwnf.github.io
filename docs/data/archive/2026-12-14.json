@@ -95,7 +95,8 @@
      "kind": "live",
      "time": "07:30",
      "title": "예솔놀이마당",
-     "game": "PUKEY GODDESS SHOT TRICK"
+     "game": "PUKEY GODDESS SHOT TRICK",
+     "note": "X 공지: 늦잠으로 8시 20분쯤 시작"
     },
     {
      "day": 2,
@@ -666,9 +667,13 @@
     },
     {
      "day": 2,
-     "kind": "off",
-     "title": "휴방",
-     "note": "X 공지: 합방 무산으로 휴방 (원래 19:00 쓰뤠기를 치워!!)"
+     "kind": "live",
+     "time": "19:00",
+     "title": "쓰뤠기를 치워!!",
+     "sub": "w. 위즐리어카",
+     "game": "스크랩스크랩",
+     "cancelled": true,
+     "note": "X 공지: 합방 무산으로 방송 없음"
     },
     {
      "day": 3,
@@ -721,7 +726,8 @@
      "kind": "live",
      "time": "17:00",
      "title": "Lost Wiki: Kozlovka",
-     "game": "Lost Wiki: Kozlovka"
+     "game": "Lost Wiki: Kozlovka",
+     "note": "X 공지: 조금 늦어짐 → 18시쯤 시작"
     },
     {
      "day": 3,

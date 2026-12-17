@@ -44,6 +44,8 @@ def main() -> int:
                 err.append(f"{tag}: kind 이상 {i.get('kind')}")
             if i.get("kind") == "live" and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", i.get("time", "")):
                 err.append(f"{tag}: time 형식 이상 {i.get('time')}")
+            if i.get("cancelled") and not i.get("note"):
+                warn.append(f"{tag}: cancelled 인데 note(무산 이유) 없음")
             if not i.get("title"):
                 err.append(f"{tag}: title 비어 있음")
             if i.get("game") and i.get("sub") and i["game"] in i["sub"]:

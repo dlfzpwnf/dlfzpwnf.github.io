@@ -157,13 +157,14 @@
           const s = toH(it.time);
           const next = lives[k + 1] ? toH(lives[k + 1].time) : hi;
           const lane = crowded ? (k % 2 ? " lane-b" : " lane-a") : "";
-          const bar = el("div", "bar" + lane);
+          const cx = it.cancelled ? " cancelled" : "";   // X 공지로 무산된 방송: 취소선
+          const bar = el("div", "bar" + lane + cx);
           bar.style.left = pct(s) + "%";
           bar.style.width = (FADE_HOURS / span) * 100 + "%";
           cell.append(bar);
 
           // 다음 방송 전까지만 보이고, 그날 마지막 방송은 날짜 경계를 넘어가도 그대로 오른쪽에 적는다
-          const lab = el("a", "label" + lane);
+          const lab = el("a", "label" + lane + cx);
           lab.href = m.chzzk; lab.target = "_blank"; lab.rel = "noopener";
           lab.style.left = pct(s) + "%";
           // 다음 날 첫 방송 글자와 겹치지 않을 만큼만 넘어간다
@@ -174,14 +175,14 @@
             : (hi - s) + span * 0.45;               // 다음 날이 휴방/게릴라면 그 칸의 절반 앞까지만
           lab.style.maxWidth = `calc(${(room / span) * 100}% - 2px)`;
           const shortHTML = titleHTML(it, true), longHTML = titleHTML(it, false);
-          lab.innerHTML = `<span class="t">${esc(fmtTime(it.time))}</span><span class="s">${
-            shortHTML !== longHTML ? `<span class="cut">${shortHTML}</span><span class="long">${longHTML}</span>` : longHTML}${
+          lab.innerHTML = `<span class="t">${esc(fmtTime(it.time))}</span><span class="s"><span class="nm">${
+            shortHTML !== longHTML ? `<span class="cut">${shortHTML}</span><span class="long">${longHTML}</span>` : longHTML}</span>${
             it.sub || it.note ? `<span class="full">${it.sub ? " · " + esc(it.sub) : ""}${it.note ? " ※ " + esc(it.note) : ""}</span>` : ""}</span>`;
           cell.append(lab);
         });
 
         pills.forEach((it) => {
-          const p = el("a", "pill", `<b>${KIND_LABEL[it.kind]}</b><span>${it.title === "게릴라" ? "" : titleHTML(it, false)}${it.sub ? " · " + esc(it.sub) : ""}</span>`);
+          const p = el("a", "pill" + (it.cancelled ? " cancelled" : ""), `<b>${KIND_LABEL[it.kind]}</b><span>${it.title === "게릴라" ? "" : titleHTML(it, false)}${it.sub ? " · " + esc(it.sub) : ""}${it.note ? " ※ " + esc(it.note) : ""}</span>`);
           p.href = m.chzzk; p.target = "_blank"; p.rel = "noopener";
           cell.append(p);
         });
