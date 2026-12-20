@@ -116,6 +116,7 @@
         <div class="ticks">${ticks.map((t, i) => `<span style="left:${pct(t)}%">${fmtTick(t, ticks[i - 1])}</span>`).join("")}</div>`;
       board.append(h);
     });
+    board.append(el("div", "hcell tail"));   // 휴대폰: 일요일 오른쪽 여유 칸
 
     const gridLines = ticks.map((t) => `<i style="left:${pct(t)}%"></i>`).join("");
 
@@ -194,6 +195,11 @@
         }
         board.append(cell);
       }
+      const tail = el("div", "cell tail" + (7 % 2 ? " alt" : ""));
+      tail.style.order = r + 1;
+      tail.style.setProperty("--c", m.color);
+      tail.dataset.id = m.id;
+      board.append(tail);
     });
 
     board.classList.toggle("sorting", sorting);
@@ -372,7 +378,11 @@
     // 가로로 시작했어도 끝까지 세로로 많이 움직였으면 넘기지 않고 제자리로
     const step = (ax > 60 || fast) && ax > ay * 1.2 ? (g.dx < 0 ? 1 : -1) : 0;
     if (openDay !== null) { closeOpen(step > 0 ? Math.min(6, openDay + 1) : openDay); return; }
-    const to = Math.max(0, Math.min(maxStart(), g.base + step));
+    // 마지막 요일에서 더 밀면 오른쪽 여유 공간까지, 거기서 되돌리면 마지막 요일로
+    const last = maxStart(), inTail = g.left > last * dayW() + 4;
+    if (step > 0 && g.base >= last) { autoScroll(wrapEl.scrollWidth - wrapEl.clientWidth, last); return; }
+    if (step < 0 && inTail) { autoScroll(last * dayW(), last); return; }
+    const to = Math.max(0, Math.min(last, g.base + step));
     autoScroll(to * dayW(), to);
   };
   board.parentElement.addEventListener("touchend", swipeEnd, { passive: true });
