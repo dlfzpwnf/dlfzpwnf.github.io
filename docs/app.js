@@ -343,8 +343,28 @@
     if (!mobile.matches) { if (on) root.classList.remove("folded"); return; }
     const st = wrapEl.scrollTop;
     // 접어도 계속 스크롤할 거리가 남을 때만 접는다 (접자마자 맨 위로 튕겨 다시 펼쳐지는 깜빡임 방지)
-    if (!on && st > 40 && wrapEl.scrollHeight - wrapEl.clientHeight > foldBox.offsetHeight + 40) root.classList.add("folded");
-    else if (on && st <= 0) root.classList.remove("folded");
+    if (!on && st > 40 && wrapEl.scrollHeight - wrapEl.clientHeight > foldBox.offsetHeight + 40) slideFold(true);
+    else if (on && st <= 0) slideFold(false);
+  }
+  // 접기/펼치기: 레이아웃은 한 번에 바꾸고, 아래 요소들은 원래 자리에서 새 자리로 transform 으로 미끄러지게 (FLIP)
+  function slideFold(on) {
+    const root = document.documentElement;
+    const els = [...document.body.children].filter((n) => n !== foldBox && n.offsetParent !== null && n.tagName !== "DIALOG");
+    const before = els.map((n) => n.getBoundingClientRect().top);
+    root.classList.toggle("folded", on);
+    els.forEach((n, i) => {
+      const dy = before[i] - n.getBoundingClientRect().top;
+      if (!dy) return;
+      n.style.transition = "none";
+      n.style.transform = `translateY(${dy}px)`;
+    });
+    void document.body.offsetHeight;              // 시작 위치를 확정한 뒤 바로 미끄러지기 시작
+    els.forEach((n) => {
+      if (!n.style.transform) return;
+      n.style.transition = "transform .3s cubic-bezier(.2, .7, .2, 1)";
+      n.style.transform = "";
+      n.addEventListener("transitionend", () => { n.style.transition = ""; }, { once: true });
+    });
   }
   board.parentElement.addEventListener("touchstart", (e) => {
     if (autoTo !== null) { clearTimeout(autoTimer); autoTo = null; }   // 손가락이 닿으면 자동 이동은 멈춘다
@@ -509,8 +529,8 @@
     let other = 0;
     for (const el of document.body.children) if (el !== wrap && el.offsetParent !== null) other += el.offsetHeight;
     const foldEl = document.querySelector(".fold");
-    const foldGap = foldEl ? foldEl.firstElementChild.scrollHeight - foldEl.offsetHeight : 0;   // 접혀 있어도 펼친 기준으로 계산
-    other += foldGap;
+    // 접혀 있어도 펼친 기준으로 계산 (접히면 제목 영역이 위에 떠 있어 표가 그만큼 올라가 있다)
+    const foldGap = foldEl && document.documentElement.classList.contains("folded") ? foldEl.offsetHeight : 0;
     const avail = innerHeight - other - head - 4;
     const n = data.members.length;
     const mode = curRowH();

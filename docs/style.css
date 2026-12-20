@@ -585,10 +585,10 @@ a.label, a.pill { color: inherit; text-decoration: none; cursor: pointer; }
   html, body { height: 100dvh; }
   body { min-height: 0; }
   /* 표를 아래로 내리면 위쪽 제목·설정 영역을 접어 표를 넓게, 맨 위로 올리면 다시 펼침 */
-  .fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .25s ease, opacity .2s ease; }
-  .fold-in { min-height: 0; overflow: hidden; }
-  :root.folded .fold { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
-  .daynav { transition: margin-top .25s ease; }
+  /* 움직임은 transform 으로만 (레이아웃은 한 번만 바뀌고, 나머지는 스크립트가 미끄러지듯 보정) */
+  body { position: relative; overflow: hidden; }
+  .fold { transition: transform .3s cubic-bezier(.2, .7, .2, 1), opacity .22s ease; will-change: transform; }
+  :root.folded .fold { position: absolute; top: 0; left: 0; right: 0; z-index: 20; transform: translateY(-100%); opacity: 0; pointer-events: none; }
   :root.folded .daynav { margin-top: 8px; }
   .daynav button {
     flex: 1;
