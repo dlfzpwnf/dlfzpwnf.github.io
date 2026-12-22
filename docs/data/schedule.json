@@ -461,7 +461,8 @@
      "day": 4,
      "kind": "live",
      "time": "19:00",
-     "title": "크리스마스 특집 시참!"
+     "title": "크리스마스 특집 시참!",
+     "note": "X 공지: 크리스마스 10부 방송"
     },
     {
      "day": 5,
@@ -495,7 +496,8 @@
      "time": "19:00",
      "title": "wasd",
      "sub": "w.블루파랑 아리엘 본느 칸지",
-     "game": "wasd"
+     "game": "wasd",
+     "note": "X 공지: 합방 전 17시쯤부터 림월드"
     },
     {
      "day": 2,
@@ -692,7 +694,9 @@
      "day": 1,
      "kind": "live",
      "time": "17:00",
-     "title": "짧뱅"
+     "title": "짧뱅",
+     "cancelled": true,
+     "note": "X 공지: 몸이 아파서 방송 쉼"
     },
     {
      "day": 2,
