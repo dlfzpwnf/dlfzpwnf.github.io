@@ -259,8 +259,9 @@
     },
     {
      "day": 3,
-     "kind": "off",
-     "title": "정기휴방"
+     "kind": "guerrilla",
+     "title": "게릴라",
+     "note": "X 공지: 정기휴방이었지만 오전 11시 15분쯤 깜짝 방송"
     },
     {
      "day": 4,
@@ -399,9 +400,10 @@
     {
      "day": 2,
      "kind": "live",
-     "time": "21:00",
+     "time": "22:00",
      "title": "PUKEY GOODESS SHOT TRICK",
-     "game": "PUKEY GOODESS SHOT TRICK"
+     "game": "PUKEY GOODESS SHOT TRICK",
+     "note": "X 공지: 9시 → 10시로 늦춤 (9시 50분쯤 시작)"
     },
     {
      "day": 3,
@@ -707,8 +709,9 @@
     {
      "day": 3,
      "kind": "live",
-     "time": "19:00",
-     "title": "이브가 특별한 날이면 공휴일로 지정해라"
+     "time": "17:00",
+     "title": "이브가 특별한 날이면 공휴일로 지정해라",
+     "note": "X 공지: 7시 → 5시로 당김, 컨디션에 따라 짧게 할 수도 있음"
     },
     {
      "day": 4,
