@@ -50,8 +50,9 @@
     },
     {
      "day": 5,
-     "kind": "off",
-     "title": "쉬어가요..."
+     "kind": "guerrilla",
+     "title": "게릴라",
+     "note": "X 공지: 휴방이었지만 오후 1시 반쯤 깜짝 방송"
     },
     {
      "day": 6,
@@ -319,14 +320,16 @@
     {
      "day": 4,
      "kind": "guerrilla",
-     "title": "게릴라"
+     "title": "게릴라",
+     "note": "X 공지: 저녁 8시 45분쯤 시작"
     },
     {
      "day": 5,
      "kind": "live",
      "time": "10:00",
      "title": "롤",
-     "game": "롤"
+     "game": "롤",
+     "note": "X 공지: 10시 50분쯤 시작"
     },
     {
      "day": 6,
