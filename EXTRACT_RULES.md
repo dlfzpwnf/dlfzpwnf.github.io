@@ -40,7 +40,7 @@ REPO, 림버스 컴퍼니, 파워 워시 시뮬레이터, Dread Flats, DEATH STR
 드래플린(DRAPLINE), 쁘띠플래닛(Petit Planet), 더브 나이트 라이브(덥 나이트 라이브), 실버팰리스(Silver Palace),
 끝나지않는 NowLoading(NowLoading), PUKEY GODDESS SHOT TRICK, 오버쿡드 2, 굶지마(Don't Starve), 협곡(=롤),
 포켓몬 파이어레드, 스크랩스크랩(SCRAPSCRAP), Lost Wiki: Kozlovka, Cult of the Lamb, 프레그마타(PRAGMATA),
-Cellar Keeper, WASD(wasd, WASD: The Adventure of Tori), 증칼(=롤 증강 칼바람), 명조(명조: 워더링 웨이브)
+Cellar Keeper, WASD(wasd, WASD: The Adventure of Tori), 증칼(=롤 증강 칼바람), 명조(명조: 워더링 웨이브), 페르소나 3 리로드, From the Darkness, SCAM, REANIMAL, 레포(=REPO), 좀보이드(Project Zomboid), 포챔스(=포켓몬 챔피언스), Dumpster Gang, 포켓몬 레전드 아르세우스, YARETA
 
 ### 게임 아님 (확인됨)
 저챗, 커뮤보기, 그림/그림 연습, 노래, study with me, 수다, 라디오, 룰렛, 하고 싶은 거 하는 날, 키마카세
@@ -48,7 +48,7 @@ EOE 따로보기 / 죠죠 같이보기 (같이보기 방송), 타로보기, 게�
 (물멍타운 3: 검색으로 확인 안 됨 — 다시 나오면 재확인)
 (2026-12-14 주 확인 못 함: 미제사건, 더빙겜, 협상테이블 — 다시 나오면 재확인)
 (2026-12-21 주 확인 못 함: 정리 게임, 칠신의 이세계 콜로세움 — 다시 나오면 재확인)
-주루마블 (술자리 보드게임 → 보드게임(일반)으로 봄), 명일방주 오케스트라 콘서트 같이보기 (같이보기)
+주루마블 (술자리 보드게임 → 보드게임(일반)으로 봄), 명일방주 오케스트라 콘서트 같이보기 (같이보기), 니케 OST 월드컵 (노래 고르기, 게임 플레이 아님), 칠신 님의 보드게임 아지트 (보드게임(일반))
 
 ## 멤버 순서 / id
 nyaru, chungyesol, seomong, rusticana, fuyuno, leee, drom, sohee, keepie, eb, comet, wizliorkaa, dorari, yumeru

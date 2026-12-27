@@ -1,11 +1,11 @@
 {
  "week": {
-  "start": "2026-12-21",
-  "end": "2026-12-27"
+  "start": "2026-12-28",
+  "end": "2027-01-03"
  },
  "source": "https://www.illusionlive.com/schedule",
- "source_upload": "20261220",
- "updated": "2026-12-21T01:12:42+09:00",
+ "source_upload": "20261227",
+ "updated": "2026-12-28T01:11:47+09:00",
  "members": [
   {
    "id": "nyaru",
@@ -16,48 +16,47 @@
    "items": [
     {
      "day": 0,
-     "kind": "live",
-     "time": "09:00",
-     "title": "림버스 5.5장 두 번째 밀기",
-     "game": "림버스 컴퍼니"
+     "kind": "off",
+     "title": "엄마 집"
     },
     {
      "day": 1,
      "kind": "off",
-     "title": "쉬어가요..."
+     "title": "다녀올게!!"
     },
     {
      "day": 2,
      "kind": "live",
-     "time": "09:00",
-     "title": "공부합시다",
-     "sub": "노래 듣는 날"
+     "time": "19:00",
+     "title": "칠신 님의 보드게임 아지트!",
+     "sub": "w. 리이 이비 위즐 메루"
     },
     {
      "day": 3,
      "kind": "live",
-     "time": "19:00",
-     "title": "이브 기념 마크 탈출 맵!!!",
-     "sub": "w. 도라리 루스티카나 청예솔",
-     "game": "마크"
+     "time": "09:00",
+     "title": "2026 마무리를 장식하는 니케 OST 월드컵"
     },
     {
      "day": 4,
      "kind": "live",
-     "time": "19:00",
-     "title": "크리스마스 기념 겨울 노래",
-     "sub": "w. 도라리 (싱크룸)"
+     "time": "09:00",
+     "title": "새해 복 많이 받으세요 ^^",
+     "sub": "저스트 채팅"
     },
     {
      "day": 5,
-     "kind": "guerrilla",
-     "title": "게릴라",
-     "note": "X 공지: 휴방이었지만 오후 1시 반쯤 깜짝 방송"
+     "kind": "live",
+     "time": "09:00",
+     "title": "림부기",
+     "game": "림버스 컴퍼니"
     },
     {
      "day": 6,
-     "kind": "off",
-     "title": "쉬어가요..."
+     "kind": "live",
+     "time": "09:00",
+     "title": "3 빨리 밀어야 댐!!",
+     "game": "페르소나 3 리로드"
     }
    ]
   },
@@ -72,29 +71,28 @@
      "day": 0,
      "kind": "live",
      "time": "07:30",
-     "title": "예솔짹짹마당",
-     "sub": "명일방주 오케스트라 콘서트 같이보기"
+     "title": "예솔놀이마당",
+     "game": "From the darkness"
+    },
+    {
+     "day": 0,
+     "kind": "live",
+     "time": "19:00",
+     "title": "김한라 & 하루나비님이랑 SCAM 게임하기!",
+     "game": "SCAM"
     },
     {
      "day": 1,
      "kind": "live",
      "time": "07:30",
      "title": "예솔놀이마당",
-     "game": "Cellar Keeper"
-    },
-    {
-     "day": 1,
-     "kind": "live",
-     "time": "20:00",
-     "title": "칠신의 이세계 콜로세움",
-     "sub": "w. 칠신, 레뮤, 불법스님, 아자엘, 카나프"
+     "game": "DEATH STRANDING 2 ON THE BEACH"
     },
     {
      "day": 2,
      "kind": "live",
      "time": "07:30",
-     "title": "예솔놀이마당",
-     "game": "DEATH STRANDING 2 ON THE BEACH"
+     "title": "예솔짹짹마당"
     },
     {
      "day": 3,
@@ -106,16 +104,14 @@
      "day": 3,
      "kind": "live",
      "time": "19:00",
-     "title": "마크 탈출맵을 하자",
-     "sub": "w. 도라리, 냐루, 루스티카나",
-     "game": "마크"
+     "title": "송년회",
+     "sub": "오후9시 위키드 2024 따로보기"
     },
     {
      "day": 4,
      "kind": "live",
-     "time": "15:00",
-     "title": "크리스마스 기념으루 게릴라 시참을 해요",
-     "note": "X 공지: 오전 7시 30분 → 오후 3시로 변경"
+     "time": "07:30",
+     "title": "예솔짹짹마당"
     },
     {
      "day": 5,
@@ -140,39 +136,33 @@
      "day": 0,
      "kind": "live",
      "time": "12:00",
-     "title": "일루전 커뮤니티를 보고 ..."
-    },
-    {
-     "day": 0,
-     "kind": "live",
-     "time": "20:00",
-     "title": "증칼 내기를 해",
-     "sub": "w. 미로 사쿠, 생이, 서 링, 아마네 라네",
-     "game": "증칼"
+     "title": "일루전 커뮤니티를 보고 공포진단을 받아봐요"
     },
     {
      "day": 1,
      "kind": "live",
      "time": "12:00",
-     "title": "노래를 불러이"
+     "title": "그림체를 다듬고 싶다...",
+     "sub": "그림"
     },
     {
      "day": 2,
      "kind": "live",
      "time": "12:00",
-     "title": "크리스마스 배경을 그려"
+     "title": "수선 어케 만드나요",
+     "game": "마크 하드코어"
     },
     {
      "day": 3,
      "kind": "live",
      "time": "12:00",
-     "title": "크리스마스 이브부터 단체 사진 찍자!"
+     "title": "느흐흐 의상 룰렛"
     },
     {
      "day": 4,
      "kind": "live",
      "time": "12:00",
-     "title": "크리스마스 단체 사진 마무리하자!"
+     "title": "2026년 정산하고 2027년 새해목표 세우기"
     },
     {
      "day": 5,
@@ -214,16 +204,13 @@
     {
      "day": 3,
      "kind": "live",
-     "time": "19:00",
-     "title": "마크 탈출합방",
-     "sub": "w.도라리, 냐루, 청예솔",
-     "game": "마크"
+     "time": "18:00",
+     "title": "수다떠는날"
     },
     {
      "day": 4,
-     "kind": "live",
-     "time": "18:00",
-     "title": "크리스마스 이벤트 체키"
+     "kind": "off",
+     "title": "휴식중..."
     },
     {
      "day": 5,
@@ -261,29 +248,23 @@
     },
     {
      "day": 3,
-     "kind": "guerrilla",
-     "title": "게릴라",
-     "note": "X 공지: 정기휴방이었지만 오전 11시 15분쯤 깜짝 방송"
+     "kind": "off",
+     "title": "정기휴방"
     },
     {
      "day": 4,
-     "kind": "guerrilla",
-     "title": "게릴라",
-     "note": "X 공지: 정기휴방이었지만 낮 12시쯤 깜짝 방송"
+     "kind": "off",
+     "title": "정기휴방"
     },
     {
      "day": 5,
-     "kind": "live",
-     "time": "12:00",
-     "title": "명조 4.0",
-     "game": "명조"
+     "kind": "guerrilla",
+     "title": "게릴라"
     },
     {
      "day": 6,
-     "kind": "live",
-     "time": "12:00",
-     "title": "명조 4.0",
-     "game": "프레그마타"
+     "kind": "guerrilla",
+     "title": "게릴라"
     }
    ]
   },
@@ -301,43 +282,57 @@
     },
     {
      "day": 1,
+     "kind": "off",
+     "title": "휴방"
+    },
+    {
+     "day": 2,
      "kind": "live",
-     "time": "16:00",
+     "time": "12:00",
      "title": "롤",
      "game": "롤"
     },
     {
      "day": 2,
      "kind": "live",
-     "time": "16:00",
-     "title": "저챗"
+     "time": "19:00",
+     "title": "보드게임",
+     "sub": "w.칠신, 냐루, 위즐리어카, 유메루, 이비"
     },
     {
      "day": 3,
-     "kind": "off",
-     "title": "휴방"
+     "kind": "live",
+     "time": "12:00",
+     "title": "롤",
+     "game": "롤"
     },
     {
      "day": 4,
-     "kind": "guerrilla",
-     "title": "게릴라",
-     "note": "X 공지: 저녁 8시 45분쯤 시작"
+     "kind": "live",
+     "time": "12:00",
+     "title": "롤",
+     "game": "롤"
+    },
+    {
+     "day": 4,
+     "kind": "live",
+     "time": "18:00",
+     "title": "타로",
+     "sub": "저챗"
     },
     {
      "day": 5,
      "kind": "live",
      "time": "10:00",
      "title": "롤",
-     "game": "롤",
-     "note": "X 공지: 10시 50분쯤 시작"
+     "game": "롤"
     },
     {
      "day": 6,
      "kind": "live",
      "time": "10:00",
-     "title": "림월드",
-     "game": "림월드",
-     "note": "X 공지: 10시 15분쯤 시작"
+     "title": "롤",
+     "game": "롤"
     }
    ]
   },
@@ -360,8 +355,8 @@
     },
     {
      "day": 2,
-     "kind": "off",
-     "title": "늑대 휴식중..."
+     "kind": "guerrilla",
+     "title": "게릴라"
     },
     {
      "day": 3,
@@ -399,40 +394,38 @@
     },
     {
      "day": 1,
-     "kind": "live",
-     "time": "21:00",
-     "title": "떠드는날"
+     "kind": "off",
+     "title": "휴방"
     },
     {
      "day": 2,
      "kind": "live",
-     "time": "22:00",
-     "title": "PUKEY GOODESS SHOT TRICK",
-     "game": "PUKEY GOODESS SHOT TRICK",
-     "note": "X 공지: 9시 → 10시로 늦춤 (9시 50분쯤 시작)"
+     "time": "21:00",
+     "title": "프로필 그려주기"
     },
     {
      "day": 3,
      "kind": "live",
      "time": "21:00",
-     "title": "크리스마스 밸런스게임"
+     "title": "새해목표정하기"
     },
     {
      "day": 4,
-     "kind": "live",
-     "time": "21:00",
-     "title": "크리스마스 기념 노래뱅"
-    },
-    {
-     "day": 5,
      "kind": "off",
      "title": "휴방"
     },
     {
+     "day": 5,
+     "kind": "live",
+     "time": "21:00",
+     "title": "REANIMAL",
+     "game": "REANIMAL"
+    },
+    {
      "day": 6,
-     "kind": "off",
-     "title": "휴방",
-     "note": "X 공지: 몸 상태가 안 좋아서 쉼 (원래 13시 프로필 그려주기)"
+     "kind": "live",
+     "time": "14:00",
+     "title": "프로필 그려주기"
     }
    ]
   },
@@ -446,31 +439,38 @@
     {
      "day": 0,
      "kind": "live",
-     "time": "19:00",
-     "title": "저챗 + 정리 게임"
+     "time": "20:00",
+     "title": "타로 합방 in 핫도곰 방송",
+     "sub": "w. 초롱이 타로 상담소"
     },
     {
      "day": 1,
-     "kind": "off",
-     "title": "키피는 쉬는 중... zZ"
+     "kind": "live",
+     "time": "19:00",
+     "title": "레포 합방",
+     "sub": "w. 칠리새우",
+     "game": "레포"
     },
     {
      "day": 2,
-     "kind": "off",
-     "title": "키피는 쉬는 중... zZ"
+     "kind": "live",
+     "time": "19:00",
+     "title": "레포 + 데바데 합방",
+     "sub": "w.연잎 NPC",
+     "game": "레포 + 데바데"
     },
     {
      "day": 3,
      "kind": "live",
      "time": "19:00",
-     "title": "저챗 + 주루마블"
+     "title": "왜 한 해의 마지막이지? 놀자"
     },
     {
      "day": 4,
      "kind": "live",
      "time": "19:00",
-     "title": "크리스마스 특집 시참!",
-     "note": "X 공지: 크리스마스 10부 방송"
+     "title": "새해 특집 시참!",
+     "note": "X 공지: 게임은 9시부터 (오전/오후는 안 밝힘)"
     },
     {
      "day": 5,
@@ -494,36 +494,36 @@
     {
      "day": 0,
      "kind": "live",
-     "time": "17:00",
-     "title": "림월드",
-     "game": "림월드"
+     "time": "18:00",
+     "title": "무협 좀보이드",
+     "sub": "w.가을노을 뀨쨩 달루나 사랑캔디",
+     "game": "좀보이드"
     },
     {
      "day": 1,
      "kind": "live",
-     "time": "19:00",
-     "title": "wasd",
-     "sub": "w.블루파랑 아리엘 본느 칸지",
-     "game": "wasd",
-     "note": "X 공지: 합방 전 17시쯤부터 림월드"
+     "time": "18:00",
+     "title": "무협 좀보이드",
+     "sub": "w.가을노을 뀨쨩 달루나 사랑캔디",
+     "game": "좀보이드"
     },
     {
      "day": 2,
-     "kind": "off",
-     "title": "충전중 .. zz"
+     "kind": "live",
+     "time": "19:00",
+     "title": "보드게임 아지트",
+     "sub": "w. 칠신 외"
     },
     {
      "day": 3,
-     "kind": "live",
-     "time": "17:00",
-     "title": "크리스마스 테마 정리 게임 합방",
-     "note": "X 공지: 림월드 → 크리스마스 테마 정리 게임 합방으로 변경"
+     "kind": "tbd",
+     "title": "새해 카운트다운!"
     },
     {
      "day": 4,
      "kind": "tbd",
-     "title": "크리스마스 뭐할까!",
-     "note": "X 공지: 산책 다녀와서 18시쯤 시작"
+     "title": "림월드",
+     "game": "림월드"
     },
     {
      "day": 5,
@@ -533,8 +533,7 @@
     {
      "day": 6,
      "kind": "tbd",
-     "title": "슈다뱅!",
-     "note": "X 공지: 저녁밥 먹고 강아지 산책 후 시작"
+     "title": "슈다뱅!"
     }
    ]
   },
@@ -552,40 +551,39 @@
     },
     {
      "day": 1,
-     "kind": "off",
-     "title": "~캣타워 정비 중~"
+     "kind": "live",
+     "time": "18:00",
+     "title": "포챔스 + Dumpster Gang",
+     "sub": "w.서링, 세리카, 유세화",
+     "game": "포챔스 + Dumpster Gang"
     },
     {
      "day": 2,
      "kind": "live",
      "time": "18:00",
-     "title": "해피버스데이 코메!"
+     "title": "포켓몬 레전드 아르세우스",
+     "game": "포켓몬 레전드 아르세우스"
     },
     {
      "day": 3,
      "kind": "live",
-     "time": "18:00",
-     "title": "시간팔이 소녀?",
-     "note": "X 공지: 자다가 늦어짐 → 19시쯤 시작"
+     "time": "21:00",
+     "title": "새해 카운트 다운!"
     },
     {
      "day": 4,
-     "kind": "live",
-     "time": "18:00",
-     "title": "메리 크리스마스! 음주 팜술~",
-     "note": "X 공지: 크리스마스에 팜술 (마시면서 하는 방송)"
+     "kind": "off",
+     "title": "~캣타워 정비 중~"
     },
     {
      "day": 5,
-     "kind": "live",
-     "time": "18:00",
-     "title": "이분 오늘도 포켓몬 하나요?",
-     "game": "포켓몬"
+     "kind": "guerrilla",
+     "title": "게릴라"
     },
     {
      "day": 6,
-     "kind": "off",
-     "title": "~캣타워 정비 중~"
+     "kind": "guerrilla",
+     "title": "게릴라"
     }
    ]
   },
@@ -599,28 +597,28 @@
     {
      "day": 0,
      "kind": "off",
-     "title": "독감"
+     "title": "기침이"
     },
     {
      "day": 1,
      "kind": "off",
-     "title": "세게"
+     "title": "안 나아요"
     },
     {
      "day": 2,
-     "kind": "off",
-     "title": "걸려서"
+     "kind": "live",
+     "time": "19:00",
+     "title": "깜짝 보드게임 합방 온!"
     },
     {
      "day": 3,
-     "kind": "guerrilla",
-     "title": "게릴라",
-     "note": "X 공지: 요양 중이었지만 저녁에 1시간 정도 잠깐 방송"
+     "kind": "off",
+     "title": "기침이"
     },
     {
      "day": 4,
      "kind": "off",
-     "title": "합니다"
+     "title": "인 니이여"
     },
     {
      "day": 5,
@@ -643,48 +641,39 @@
    "items": [
     {
      "day": 0,
-     "kind": "live",
-     "time": "16:00",
-     "title": "올만에 노래 ㄱㄱ?"
+     "kind": "guerrilla",
+     "title": "게릴라"
     },
     {
      "day": 1,
-     "kind": "off",
-     "title": "휴방"
+     "kind": "live",
+     "time": "16:00",
+     "title": "본가가기전에옴"
     },
     {
      "day": 2,
-     "kind": "live",
-     "time": "18:00",
-     "title": "도산타 등장",
-     "note": "X 공지: 목요일 예정이던 도산타 등장을 수요일로 당김 (위즐리어카 없이 혼자 방송)"
+     "kind": "off",
+     "title": "본가를"
     },
     {
      "day": 3,
-     "kind": "live",
-     "time": "18:00",
-     "title": "크리스마스 기념 마크 탈출맵!",
-     "sub": "w. 냐루, 루스티카나, 청예솔",
-     "game": "마크",
-     "note": "X 공지: 도산타 등장은 23일(수)로 당겨서 진행"
+     "kind": "off",
+     "title": "갑니다"
     },
     {
      "day": 4,
-     "kind": "live",
-     "time": "18:00",
-     "title": "별거 없는 크리스마스 냐루와 함께"
+     "kind": "off",
+     "title": "다들"
     },
     {
      "day": 5,
-     "kind": "live",
-     "time": "18:00",
-     "title": "에펙 티어 올리기",
-     "game": "에펙"
+     "kind": "off",
+     "title": "새해복"
     },
     {
      "day": 6,
-     "kind": "guerrilla",
-     "title": "게릴라"
+     "kind": "off",
+     "title": "많이 받으세요"
     }
    ]
   },
@@ -698,40 +687,37 @@
     {
      "day": 0,
      "kind": "live",
-     "time": "17:00",
-     "title": "실버팰리스",
-     "game": "실버팰리스",
-     "note": "X 공지: 병원 다녀와서 늦게 시작"
+     "time": "20:00",
+     "title": "YARETA",
+     "game": "YARETA"
     },
     {
      "day": 1,
-     "kind": "live",
-     "time": "17:00",
-     "title": "짧뱅",
-     "cancelled": true,
-     "note": "X 공지: 몸이 아파서 방송 쉼"
-    },
-    {
-     "day": 2,
      "kind": "off",
      "title": "휴방"
     },
     {
-     "day": 3,
+     "day": 2,
      "kind": "live",
-     "time": "17:00",
-     "title": "이브가 특별한 날이면 공휴일로 지정해라",
-     "note": "X 공지: 7시 → 5시로 당김, 컨디션에 따라 짧게 할 수도 있음"
+     "time": "19:00",
+     "title": "칠신님의 보드게임",
+     "sub": "w. 칠신, 일루전친구들"
+    },
+    {
+     "day": 3,
+     "kind": "off",
+     "title": "휴방"
     },
     {
      "day": 4,
      "kind": "off",
-     "title": "아빠가 돈 많이 벌어올게"
+     "title": "휴방"
     },
     {
      "day": 5,
-     "kind": "off",
-     "title": "휴방"
+     "kind": "live",
+     "time": "19:00",
+     "title": "유일하게 길게 방송하는 날..."
     },
     {
      "day": 6,
