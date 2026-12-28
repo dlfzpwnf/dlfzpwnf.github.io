@@ -519,7 +519,7 @@ a { color: inherit; }
 @container (max-width: 40px) { .air span { display: none; } }
 .air.on::after {
   content: ""; position: absolute; right: -4px; top: -2px; width: 8px; height: 8px; border-radius: 50%;
-  background: #ff3b4e; animation: onair 1.6s ease-in-out infinite;
+  background: var(--c); box-shadow: 0 0 0 1.5px var(--who), 0 0 6px var(--c); animation: onair 1.6s ease-in-out infinite;
 }
 /* 지금 방송 중 */
 .onair {
