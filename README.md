@@ -9,3 +9,7 @@ https://dlfzpwnf.github.io
 - `docs/data/schedule.json` — 이번 주 데이터, `docs/data/archive/` — 지난 주들
 - `scripts/` — 이미지 수집, 데이터 검사
 - `WEEKLY_TASK.md`, `EXTRACT_RULES.md` — 매주 갱신 절차와 추출 규칙
+
+## 방송 중 표시·실제 방송 길이
+- 지금 상태: `vercel/api/live.js` (Vercel 프로젝트 `illusion-schedule-live`, https://illusion-schedule-live.vercel.app/api/live). 사이트가 물어볼 때 치지직에 확인하고 1분 동안 같은 답을 쓴다. 저장소와 자동 연결돼 있지 않으므로 고치면 Vercel에 다시 배포해야 한다.
+- 지난 기록: `.github/workflows/live.yml` + `scripts/live_poll.py` 가 `live` 브랜치에 저장. 위 창구가 안 되면 사이트는 여기 기록으로 표시한다.

@@ -526,10 +526,11 @@
   }
 
   // ---- 실제 방송 기록 (GitHub Actions 가 live 브랜치에 몇 분마다 적는다: scripts/live_poll.py) ----
+  const AIR_NOW = "https://illusion-schedule-live.vercel.app/api/live";   // 물어보는 순간의 상태 (1분에 한 번 갱신, vercel/api/live.js). 안 되면 아래 기록을 쓴다
   const AIR_API = "https://api.github.com/repos/dlfzpwnf/dlfzpwnf.github.io/contents/";   // 1분 안에 새 내용. 시간당 60번 제한
   const AIR_RAW = "https://raw.githubusercontent.com/dlfzpwnf/dlfzpwnf.github.io/live/";  // 제한에 걸렸을 때. 최대 5분 늦음
   const AIR_STALE = 90;                            // 확인이 이만큼(분) 끊기면 '방송 중'을 믿지 않는다
-  let air = null, airWeeks = {}, airAsked = {}, airSig = "";
+  let air = null, airWeeks = {}, airAsked = {}, airAskedAt = 0, airSig = "";
   const kstMs = (t) => Date.parse(t.slice(0, 10) + "T" + t.slice(11, 19) + "Z");   // 한국 시각 글자끼리만 비교
   const nowMs = () => Date.now() + 9 * 36e5;
   const airAge = () => Math.max(0, (nowMs() - kstMs(air.updated)) / 6e4);
@@ -546,16 +547,29 @@
   }
   function refreshAir() {
     if (document.hidden) return;
-    airGet("live.json").then((j) => {
+    fetch(AIR_NOW, { signal: AbortSignal.timeout(8000) }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .catch(() => airGet("live.json")).then((j) => {
       if (!j || (air && j.updated < air.updated)) return;   // 늦은 사본이 새 내용을 덮지 않게
+      for (const id of j.failed || []) if (air?.on[id]) j.on[id] = air.on[id];   // 이번에 확인 못 한 멤버는 직전 상태 유지
       const sig = JSON.stringify(Object.entries(j.on).map(([id, v]) => [id, v.s]));
       // 누가 켜거나 껐으면, 또는 받아 둔 기록이 지금 상태와 안 맞으면(늦은 사본) 기록도 다시 받는다
       const open = Object.values(airWeeks).flatMap((w) => Object.entries(w).flatMap(([id, l]) => l.filter((x) => !x.e).map((x) => id + x.s)));
       const now = Object.entries(j.on).map(([id, v]) => id + v.s);
-      if ((air && sig !== airSig) || open.some((k) => !now.includes(k)) || (Object.keys(airWeeks).length && now.some((k) => !open.includes(k)))) airAsked = {};
+      const off = open.some((k) => !now.includes(k)) || (Object.keys(airWeeks).length && now.some((k) => !open.includes(k)));
+      // j.last(멤버별 마지막 방송)가 있으면 기록이 늦어도 화면은 맞으므로 가끔만 다시 받는다
+      if ((air && sig !== airSig) || (off && (!j.last || Date.now() - airAskedAt > 10 * 6e4))) { airAsked = {}; airAskedAt = Date.now(); }
       air = j; airSig = sig;
       if (data) drawNow();
     }).catch(() => {});
+  }
+  // 한 멤버의 실제 방송 목록: 저장된 기록 + 방금 확인한 마지막 방송
+  function airRows(id, prev, start) {
+    const rows = [...(airWeeks[prev]?.[id] || []), ...(airWeeks[start]?.[id] || [])];
+    const v = air.last?.[id];
+    if (!v) return rows;
+    const i = rows.findIndex((x) => x.s === v.s);
+    if (i < 0) rows.push(v); else rows[i] = { ...rows[i], ...v, approx: false };
+    return rows;
   }
   function drawAir() {
     const live = onAir() || {};
@@ -571,7 +585,7 @@
     const start = data.week.start, prev = addDays(start, -7);
     loadAirWeek(prev); loadAirWeek(start);         // 지난주 일요일 밤 방송이 월요일로 넘어올 수 있다
     const base = kstMs(start + " 00:00:00");
-    for (const m of data.members) for (const x of [...(airWeeks[prev]?.[m.id] || []), ...(airWeeks[start]?.[m.id] || [])]) {
+    for (const m of data.members) for (const x of airRows(m.id, prev, start)) {
       const isOn = !x.e && live[m.id]?.s === x.s;
       const endMs = x.e ? kstMs(x.e) : isOn ? nowMs() : kstMs(air.updated);
       const a = (kstMs(x.s) - base) / 36e5, b = (endMs - base) / 36e5;
@@ -598,7 +612,7 @@
     }
   }
   refreshAir();
-  setInterval(refreshAir, 2 * 60 * 1000);
+  setInterval(refreshAir, 60 * 1000);
   document.addEventListener("visibilitychange", refreshAir);
 
   // ---- 화면 높이에 맞춰 줄 높이 늘리기 ----
