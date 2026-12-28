@@ -1,0 +1,28 @@
+# 멤버별 치지직 방송 상태를 확인해 `live` 브랜치에 기록 (사이트가 읽어 방송 중 표시·실제 방송 길이에 씀)
+name: live
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: live
+  cancel-in-progress: false
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: live
+          path: live-data
+      - run: python3 -I scripts/live_poll.py live-data
+      - working-directory: live-data
+        run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "live $(TZ=Asia/Seoul date '+%F %H:%M')"
+          git push -q
