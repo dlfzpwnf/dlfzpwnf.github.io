@@ -77,15 +77,8 @@
   }
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  // 표시할 시간 범위(데이터에 맞춰 자동)
-  function timeWindow(members) {
-    const starts = members.flatMap((m) => m.items.filter((i) => i.kind === "live").map((i) => toH(i.time)));
-    if (!starts.length) return [8, 26];
-    let lo = Math.max(0, Math.floor(Math.min(...starts)) - 1);
-    let hi = Math.min(28, Math.ceil(Math.max(...starts) + 3));
-    if (hi - lo < 12) hi = lo + 12;
-    return [lo, hi];
-  }
+  // 표시할 시간 범위: 하루 전체. 자정을 넘긴 방송은 다음 날 칸으로 이어진다
+  const DAY_WINDOW = [0, 24];
 
   let data, win, dates, todayIdx = -1, sorting = false;
 
@@ -134,6 +127,7 @@
           <a class="go" href="${esc(m.x)}" target="_blank" rel="noopener" aria-label="${esc(m.name)} X(트위터) 바로가기">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.2h1.7L7.4 4.73H5.58l11.09 14.47Z"/></svg>X
           </a>
+          <a class="onair" href="${esc(m.chzzk)}" target="_blank" rel="noopener" aria-label="${esc(m.name)} 방송 중, 방송국으로" hidden>LIVE</a>
         </div>
         <div class="name">${esc(m.name)}</div>`;
       board.append(who);
@@ -168,6 +162,7 @@
           const lab = el("a", "label" + lane + cx);
           lab.href = m.chzzk; lab.target = "_blank"; lab.rel = "noopener";
           lab.style.left = pct(s) + "%";
+          lab.dataset.h = s;
           // 다음 날 첫 방송 글자와 겹치지 않을 만큼만 넘어간다
           const tomorrow = m.items.filter((i) => i.day === d + 1 && i.kind === "live").map((i) => toH(i.time));
           const room = lives[k + 1] && !crowded
@@ -178,7 +173,7 @@
           const shortHTML = titleHTML(it, true), longHTML = titleHTML(it, false);
           lab.innerHTML = `<span class="t">${esc(fmtTime(it.time))}</span><span class="s"><span class="nm">${
             shortHTML !== longHTML ? `<span class="cut">${shortHTML}</span><span class="long">${longHTML}</span>` : longHTML}</span>${
-            it.sub || it.note ? `<span class="full">${it.sub ? " · " + esc(it.sub) : ""}${it.note ? " ※ " + esc(it.note) : ""}</span>` : ""}</span>`;
+            it.sub || it.note ? `<span class="full">${it.sub ? " · " + esc(it.sub) : ""}${it.note ? " ※ " + esc(it.note) : ""}</span>` : ""}<span class="full real"></span></span>`;
           cell.append(lab);
         });
 
@@ -186,6 +181,15 @@
           const p = el("a", "pill" + (it.cancelled ? " cancelled" : ""), `<b>${KIND_LABEL[it.kind]}</b><span>${it.title === "게릴라" ? "" : titleHTML(it, false)}${it.sub ? " · " + esc(it.sub) : ""}${it.note ? " ※ " + esc(it.note) : ""}</span>`);
           p.href = m.chzzk; p.target = "_blank"; p.rel = "noopener";
           cell.append(p);
+          // X 공지로 알려진 예상 시작 시각: 알약 위에, 그 시각 자리에 (꼬리표 안의 같은 비율 지점이 시각을 가리킨다)
+          if (it.eta && !it.cancelled) {
+            const at = pct(toH(it.eta)), txt = `예상 ${esc(fmtTime(it.eta))}쯤`;
+            const tag = el("div", "eta", `${txt}<i style="left:${at}%"></i>`);
+            tag.style.left = at + "%";
+            tag.style.transform = `translateX(${-at}%)`;
+            cell.append(tag);
+            p.querySelector("b").insertAdjacentHTML("afterend", `<em class="eta-in">${txt}</em>`);   // 줄이 낮을 때
+          }
         });
 
         if (!lives.length && !pills.length && offs.length) {
@@ -504,7 +508,10 @@
     const now = nowKST();
     const idx = dates.indexOf(now.date);
     if (idx !== todayIdx) { todayIdx = idx; render(); return; }
+    drawAir();
     $("#now").innerHTML = idx >= 0 ? `지금 <b>${DAYS[idx]} ${fmtTime(now.hm)}</b> (한국 시간)` : `지금 ${now.date.replaceAll("-", ".")} ${fmtTime(now.hm)} (한국 시간)`;
+    const n = onAir();
+    if (n) $("#now").innerHTML += ` <span class="now-air">· 방송 중 <b>${Object.keys(n).length}명</b> <small>(${airAge() < 1 ? "방금" : Math.round(airAge()) + "분 전"} 확인)</small></span>`;
     if (idx < 0) return;
     const [lo, hi] = win;
     let h = now.h;
@@ -517,6 +524,76 @@
       c.append(n);
     });
   }
+
+  // ---- 실제 방송 기록 (GitHub Actions 가 live 브랜치에 몇 분마다 적는다: scripts/live_poll.py) ----
+  const AIR_URL = "https://raw.githubusercontent.com/dlfzpwnf/dlfzpwnf.github.io/live/";
+  const AIR_STALE = 90;                            // 확인이 이만큼(분) 끊기면 '방송 중'을 믿지 않는다
+  let air = null, airWeeks = {}, airSig = "";
+  const kstMs = (t) => Date.parse(t.slice(0, 10) + "T" + t.slice(11, 19) + "Z");   // 한국 시각 글자끼리만 비교
+  const nowMs = () => Date.now() + 9 * 36e5;
+  const airAge = () => Math.max(0, (nowMs() - kstMs(air.updated)) / 6e4);
+  const onAir = () => (air && airAge() < AIR_STALE ? air.on : null);
+  const hm = (t) => fmtTime(t.slice(11, 16));
+  const lenText = (min) => (min >= 60 ? Math.floor(min / 60) + "시간" : "") + (min % 60 || min < 60 ? (min % 60) + "분" : "");
+  const airGet = (f) => fetch(AIR_URL + f, { cache: "no-cache" }).then((r) => { if (r.ok) return r.json(); if (r.status === 404) return null; throw new Error(r.status); });
+  function loadAirWeek(start) {
+    if (start in airWeeks) return;
+    airWeeks[start] = {};
+    airGet(`weeks/${start}.json`).then((j) => { airWeeks[start] = j || {}; if (data) drawNow(); }).catch(() => { delete airWeeks[start]; });
+  }
+  function refreshAir() {
+    if (document.hidden) return;
+    airGet("live.json").then((j) => {
+      if (!j) return;
+      const sig = JSON.stringify(Object.entries(j.on).map(([id, v]) => [id, v.s]));
+      if (air && sig !== airSig) airWeeks = {};    // 누가 켜거나 껐으면 기록도 다시 받는다
+      air = j; airSig = sig;
+      if (data) drawNow();
+    }).catch(() => {});
+  }
+  function drawAir() {
+    const live = onAir() || {};
+    board.querySelectorAll(".who").forEach((w) => {
+      const v = live[w.dataset.id], b = w.querySelector(".onair");
+      w.classList.toggle("live", !!v);
+      b.hidden = !v;
+      b.title = v ? `${v.title}${v.cat ? " · " + v.cat : ""} (${hm(v.s)}부터)` : "";
+    });
+    board.querySelectorAll(".air").forEach((n) => n.remove());
+    board.querySelectorAll(".label .real").forEach((n) => (n.textContent = ""));
+    if (!air) return;
+    const start = data.week.start, prev = addDays(start, -7);
+    loadAirWeek(prev); loadAirWeek(start);         // 지난주 일요일 밤 방송이 월요일로 넘어올 수 있다
+    const base = kstMs(start + " 00:00:00");
+    for (const m of data.members) for (const x of [...(airWeeks[prev]?.[m.id] || []), ...(airWeeks[start]?.[m.id] || [])]) {
+      const isOn = !x.e && live[m.id]?.s === x.s;
+      const endMs = x.e ? kstMs(x.e) : isOn ? nowMs() : kstMs(air.updated);
+      const a = (kstMs(x.s) - base) / 36e5, b = (endMs - base) / 36e5;
+      if (b <= a) continue;
+      const min = Math.round((b - a) * 60);
+      const endText = x.e ? `${x.approx ? "약 " : ""}${b >= (Math.floor(a / 24) + 1) * 24 ? "다음 날 " : ""}${hm(x.e)}` : isOn ? "방송 중" : "?";
+      for (let d = Math.max(0, Math.floor(a / 24)); d < 7 && d * 24 < b; d++) {
+        const cell = board.querySelector(`.cell[data-id="${CSS.escape(m.id)}"][data-day="${d}"]`);
+        const from = Math.max(a, d * 24) - d * 24, to = Math.min(b, d * 24 + 24) - d * 24;
+        const first = a >= d * 24, last = b <= d * 24 + 24;
+        const bar = el("div", "air" + (first ? " first" : "") + (last ? " last" : "") + (isOn && last ? " on" : ""));
+        bar.style.left = (from / 24) * 100 + "%";
+        bar.style.width = `calc(${((to - from) / 24) * 100}%${last ? "" : " + 1px"})`;   // 자정을 넘기면 칸막이 위까지 이어지게
+        bar.title = `실제 방송 ${hm(x.s)} ~ ${endText} (${lenText(min)})\n${x.title}`;
+        bar.append(el("span", "", first ? lenText(min) : last && x.e ? `↪ ${hm(x.e)}까지` : ""));
+        cell.append(bar);
+      }
+      // 펼친 방송명에도 실제 시각을 적는다: 같은 날 시작 시각이 가장 가까운 예정 방송 (3시간 안)
+      const d0 = Math.floor(a / 24);
+      if (d0 < 0 || d0 > 6) continue;
+      const near = [...board.querySelectorAll(`.cell[data-id="${CSS.escape(m.id)}"][data-day="${d0}"] .label:not(.cancelled)`)]
+        .map((l) => [Math.abs(l.dataset.h - (a - d0 * 24)), l]).sort((p, q) => p[0] - q[0])[0];
+      if (near && near[0] <= 3) near[1].querySelector(".real").textContent = ` · 실제 ${hm(x.s)}~${isOn ? "방송 중" : endText}`;
+    }
+  }
+  refreshAir();
+  setInterval(refreshAir, 2 * 60 * 1000);
+  document.addEventListener("visibilitychange", refreshAir);
 
   // ---- 화면 높이에 맞춰 줄 높이 늘리기 ----
   function fitRows() {
@@ -544,6 +621,7 @@
     else h = Math.max(minH, Math.min(maxH, Math.floor(avail / n)));
     document.documentElement.style.setProperty("--row-h", h + "px");
     document.documentElement.classList.toggle("rows-tight", h < 40 * fs);
+    document.documentElement.classList.toggle("rows-short", h < 56 * fs);   // 방송 길이 글자가 제목과 겹칠 높이
     layoutDays();
     requestAnimationFrame(makeRoomForSpill);
   }
@@ -690,7 +768,7 @@
   let weeks = [], latest = null, weekI = -1, started = false;
   function show(json) {
     data = json;
-    win = timeWindow(data.members);
+    win = DAY_WINDOW;
     dates = Array.from({ length: 7 }, (_, i) => addDays(data.week.start, i));
     $("#range").textContent = `${data.week.start.replaceAll("-", ".")} – ${md(data.week.end)}`;
     weekI = weeks.indexOf(data.week.start);

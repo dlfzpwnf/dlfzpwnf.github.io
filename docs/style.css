@@ -206,6 +206,7 @@ a { color: inherit; }
   width: 30px; height: 12px; border-radius: 6px;
   border: 1px dashed #9c8cff; background: rgba(156, 140, 255, 0.15);
 }
+.lg-air { width: 30px; height: 4px; border-radius: 2px; background: #9c8cff; }
 .lg.hint { margin-left: auto; }
 
 .stale {
@@ -478,6 +479,71 @@ a { color: inherit; }
 .off:hover span, .off:focus span { overflow: visible; max-width: none; }
 .off:hover, .off:focus { outline: none; color: var(--muted); z-index: 6; }
 
+/* X 공지로 알려진 게릴라 예상 시작 시각 (알약 위 꼬리표) */
+.eta {
+  position: absolute;
+  bottom: calc(50% + 12px * var(--fs) + 3px);
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--c);
+  color: #14172a;
+  font-size: calc(9px * var(--fs));
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 4;
+}
+.eta i { position: absolute; top: 100%; margin-left: -3px; border: 3px solid transparent; border-top-color: var(--c); border-bottom: 0; }
+.eta-in { display: none; font-style: normal; font-weight: 700; flex: none; }
+
+/* 실제로 방송한 시간 (칸 맨 아래 가는 막대) */
+.air {
+  position: absolute;
+  bottom: 2px;
+  height: 4px;
+  background: var(--c);
+  z-index: 2;
+  container-type: inline-size;
+}
+[data-theme="light"] .air { background: color-mix(in srgb, var(--c), black 12%); }
+.air.first { border-top-left-radius: 2px; border-bottom-left-radius: 2px; }
+.air.last { border-top-right-radius: 2px; border-bottom-right-radius: 2px; }
+.air span {
+  position: absolute; right: 0; bottom: 5px;
+  font-size: calc(8px * var(--fs)); line-height: 1; font-weight: 700;
+  color: var(--muted); white-space: nowrap; pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.air:not(.first) span { right: auto; left: 3px; }
+@container (max-width: 40px) { .air span { display: none; } }
+.air.on::after {
+  content: ""; position: absolute; right: -4px; top: -2px; width: 8px; height: 8px; border-radius: 50%;
+  background: #ff3b4e; animation: onair 1.6s ease-in-out infinite;
+}
+/* 지금 방송 중 */
+.onair {
+  position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%);
+  padding: 1px 4px; border-radius: 4px;
+  background: #e5263b; color: #fff; text-decoration: none;
+  font-size: 8.5px; font-weight: 800; line-height: 1.25; letter-spacing: .03em;
+  box-shadow: 0 0 0 1.5px var(--who);
+  z-index: 2;
+}
+.onair[hidden] { display: none; }
+.who.live .ava { box-shadow: 0 0 0 2px #e5263b; }
+.who.live .name::before {
+  content: ""; display: none; width: 6px; height: 6px; margin-right: 3px; border-radius: 50%;
+  background: #ff3b4e; vertical-align: middle;
+}
+.board.sorting .onair { pointer-events: none; }
+.now-air { white-space: nowrap; }
+.now-air b { color: #ff5264; }
+[data-theme="light"] .now-air b { color: #d11f34; }
+.now-air small { font-size: .85em; }
+@keyframes onair { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .air.on::after { animation: none; } }
+
 /* now line (today column) */
 .nowline {
   position: absolute;
@@ -537,6 +603,11 @@ a.label, a.pill { color: inherit; text-decoration: none; cursor: pointer; }
 :root.rows-tight .bar.lane-a, :root.rows-tight .label.lane-a { top: 1px; bottom: 50%; }
 :root.rows-tight .bar.lane-b, :root.rows-tight .label.lane-b { top: 50%; bottom: 1px; }
 :root.rows-tight .pill { top: 3px; height: calc(var(--row-h) - 7px); }
+:root.rows-tight .eta, :root.rows-short .air span { display: none; }
+:root.rows-tight .eta-in { display: inline; }
+:root.rows-tight .air { bottom: 0; height: 3px; }
+:root.rows-tight .onair { display: none; }
+:root.rows-tight .who.live .name::before { display: inline-block; }
 :root.rows-tight .ava { width: calc(var(--row-h) - 8px); height: calc(var(--row-h) - 8px); }
 :root:not(.touch).rows-tight .label:hover, :root:not(.touch).rows-tight .label:focus, :root.rows-tight .label.open { bottom: auto; min-height: calc(100% - 4px); }
 /* PC에서 보이는 요일 수를 고른 경우 */
@@ -609,7 +680,11 @@ a.label, a.pill { color: inherit; text-decoration: none; cursor: pointer; }
   body { justify-content: flex-start; }
   .top { padding: 18px 16px 6px; }
   .meta { align-items: flex-start; text-align: left; }
-  .legend { padding: 4px 16px 10px; gap: 10px; }
+  .legend { padding: 4px 16px 10px; gap: 8px; }
+  .lg { gap: 6px; }
+  .lg-bar { width: 30px; }
+  .lg-pill, .lg-air { width: 20px; }
+  .onair { bottom: 0; }
   .lg.hint { margin-left: 0; }
   .board-wrap { margin: 0 8px 12px; }
   .who { flex-direction: column; justify-content: center; gap: 2px; padding: 4px; }

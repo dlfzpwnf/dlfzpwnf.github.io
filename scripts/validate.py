@@ -44,6 +44,9 @@ def main() -> int:
                 err.append(f"{tag}: kind 이상 {i.get('kind')}")
             if i.get("kind") == "live" and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", i.get("time", "")):
                 err.append(f"{tag}: time 형식 이상 {i.get('time')}")
+            if "eta" in i and (i.get("kind") not in ("guerrilla", "tbd")
+                               or not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(i["eta"]))):
+                err.append(f"{tag}: eta 는 guerrilla/tbd 에만, HH:MM 형식 ({i['eta']})")
             if i.get("cancelled") and not i.get("note"):
                 warn.append(f"{tag}: cancelled 인데 note(무산 이유) 없음")
             if not i.get("title"):
