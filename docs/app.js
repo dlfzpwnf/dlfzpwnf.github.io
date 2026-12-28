@@ -525,40 +525,29 @@
     });
   }
 
-  // ---- 실제 방송 기록 (GitHub Actions 가 live 브랜치에 몇 분마다 적는다: scripts/live_poll.py) ----
-  const AIR_NOW = "https://illusion-schedule-live.vercel.app/api/live";   // 물어보는 순간의 상태 (1분에 한 번 갱신, vercel/api/live.js). 안 되면 아래 기록을 쓴다
-  const AIR_API = "https://api.github.com/repos/dlfzpwnf/dlfzpwnf.github.io/contents/";   // 1분 안에 새 내용. 시간당 60번 제한
-  const AIR_RAW = "https://raw.githubusercontent.com/dlfzpwnf/dlfzpwnf.github.io/live/";  // 제한에 걸렸을 때. 최대 5분 늦음
-  const AIR_STALE = 90;                            // 확인이 이만큼(분) 끊기면 '방송 중'을 믿지 않는다
-  let air = null, airWeeks = {}, airAsked = {}, airAskedAt = 0, airSig = "";
+  // ---- 지금 방송 중 · 실제 방송 기록 (Vercel 창구: vercel/ 폴더, README 참고) ----
+  const AIR_URL = "https://illusion-schedule-live.vercel.app/api/";
+  const AIR_STALE = 10;                            // 확인이 이만큼(분) 끊기면 '방송 중'을 믿지 않는다
+  let air = null, airWeeks = {}, airAsked = {};
   const kstMs = (t) => Date.parse(t.slice(0, 10) + "T" + t.slice(11, 19) + "Z");   // 한국 시각 글자끼리만 비교
   const nowMs = () => Date.now() + 9 * 36e5;
   const airAge = () => Math.max(0, (nowMs() - kstMs(air.updated)) / 6e4);
   const onAir = () => (air && airAge() < AIR_STALE ? air.on : null);
   const hm = (t) => fmtTime(t.slice(11, 16));
   const lenText = (min) => (min >= 60 ? Math.floor(min / 60) + "시간" : "") + (min % 60 || min < 60 ? (min % 60) + "분" : "");
-  const airRead = (r) => { if (r.ok) return r.json(); if (r.status === 404) return null; throw new Error(r.status); };
-  const airGet = (f) => fetch(`${AIR_API}${f}?ref=live`, { headers: { Accept: "application/vnd.github.raw+json" } }).then(airRead)
-    .catch(() => fetch(AIR_RAW + f, { cache: "no-cache" }).then(airRead));
+  const airGet = (f) => fetch(AIR_URL + f, { signal: AbortSignal.timeout(10000) }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
   function loadAirWeek(start) {
-    if (airAsked[start]) return;
-    airAsked[start] = true;                        // 새로 받는 동안엔 받아 둔 기록을 그대로 보여준다
-    airGet(`weeks/${start}.json`).then((j) => { airWeeks[start] = j || {}; if (data) drawNow(); }).catch(() => { airAsked[start] = false; });
+    if (airAsked[start] || start < "2026-11-30") return;   // 그 전 주는 기록이 없다
+    airAsked[start] = true;
+    airGet(`week?start=${start}`).then((j) => { airWeeks[start] = j; if (data) drawNow(); }).catch(() => { airAsked[start] = false; });
   }
   function refreshAir() {
     if (document.hidden) return;
-    fetch(AIR_NOW, { signal: AbortSignal.timeout(8000) }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .catch(() => airGet("live.json")).then((j) => {
-      if (!j || (air && j.updated < air.updated)) return;   // 늦은 사본이 새 내용을 덮지 않게
-      for (const id of j.failed || []) if (air?.on[id]) j.on[id] = air.on[id];   // 이번에 확인 못 한 멤버는 직전 상태 유지
-      const sig = JSON.stringify(Object.entries(j.on).map(([id, v]) => [id, v.s]));
-      // 누가 켜거나 껐으면, 또는 받아 둔 기록이 지금 상태와 안 맞으면(늦은 사본) 기록도 다시 받는다
-      const open = Object.values(airWeeks).flatMap((w) => Object.entries(w).flatMap(([id, l]) => l.filter((x) => !x.e).map((x) => id + x.s)));
-      const now = Object.entries(j.on).map(([id, v]) => id + v.s);
-      const off = open.some((k) => !now.includes(k)) || (Object.keys(airWeeks).length && now.some((k) => !open.includes(k)));
-      // j.last(멤버별 마지막 방송)가 있으면 기록이 늦어도 화면은 맞으므로 가끔만 다시 받는다
-      if ((air && sig !== airSig) || (off && (!j.last || Date.now() - airAskedAt > 10 * 6e4))) { airAsked = {}; airAskedAt = Date.now(); }
-      air = j; airSig = sig;
+    airGet("live").then((j) => {
+      if (air && j.updated < air.updated) return;  // 늦은 사본이 새 내용을 덮지 않게
+      for (const id of j.failed) if (air?.on[id]) j.on[id] = air.on[id];   // 이번에 확인 못 한 멤버는 직전 상태 유지
+      for (const k in j.weeks || {}) { airWeeks[k] = j.weeks[k]; airAsked[k] = true; }   // 이번 주·지난주 기록은 같이 온다
+      air = j;
       if (data) drawNow();
     }).catch(() => {});
   }
@@ -587,11 +576,12 @@
     const base = kstMs(start + " 00:00:00");
     for (const m of data.members) for (const x of airRows(m.id, prev, start)) {
       const isOn = !x.e && live[m.id]?.s === x.s;
-      const endMs = x.e ? kstMs(x.e) : isOn ? nowMs() : kstMs(air.updated);
+      if (!x.e && !isOn && !x.lost) continue;      // 끝났는지 아직 모름
+      const endMs = x.e ? kstMs(x.e) : isOn ? nowMs() : kstMs(x.s) + 18e5;   // 종료를 놓친 방송은 시작만 짧게
       const a = (kstMs(x.s) - base) / 36e5, b = (endMs - base) / 36e5;
       if (b <= a) continue;
       const min = Math.round((b - a) * 60);
-      const endText = x.e ? `${x.approx ? "약 " : ""}${b >= (Math.floor(a / 24) + 1) * 24 ? "다음 날 " : ""}${hm(x.e)}` : isOn ? "방송 중" : "?";
+      const endText = x.e ? `${x.approx ? "약 " : ""}${b >= (Math.floor(a / 24) + 1) * 24 ? "다음 날 " : ""}${hm(x.e)}` : isOn ? "방송 중" : "종료 시각 모름";
       for (let d = Math.max(0, Math.floor(a / 24)); d < 7 && d * 24 < b; d++) {
         const cell = board.querySelector(`.cell[data-id="${CSS.escape(m.id)}"][data-day="${d}"]`);
         const from = Math.max(a, d * 24) - d * 24, to = Math.min(b, d * 24 + 24) - d * 24;
@@ -599,8 +589,8 @@
         const bar = el("div", "air" + (first ? " first" : "") + (last ? " last" : "") + (isOn && last ? " on" : ""));
         bar.style.left = (from / 24) * 100 + "%";
         bar.style.width = `calc(${((to - from) / 24) * 100}%${last ? "" : " + 1px"})`;   // 자정을 넘기면 칸막이 위까지 이어지게
-        bar.title = `실제 방송 ${hm(x.s)} ~ ${endText} (${lenText(min)})\n${x.title}`;
-        bar.append(el("span", "", first ? lenText(min) : last && x.e ? `↪ ${hm(x.e)}까지` : ""));
+        bar.title = `실제 방송 ${hm(x.s)} ~ ${endText}${x.lost ? "" : ` (${lenText(min)})`}\n${x.title}`;
+        bar.append(el("span", "", x.lost ? "" : first ? lenText(min) : last && x.e ? `↪ ${hm(x.e)}까지` : ""));
         cell.append(bar);
       }
       // 펼친 방송명에도 실제 시각을 적는다: 같은 날 시작 시각이 가장 가까운 예정 방송 (3시간 안)
