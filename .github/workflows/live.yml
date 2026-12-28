@@ -2,7 +2,7 @@
 name: live
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "3-58/5 * * * *"   # 5분이 GitHub 최소 간격. 정각은 붐벼서 밀리므로 비켜 간다
   workflow_dispatch:
 permissions:
   contents: write

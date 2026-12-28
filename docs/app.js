@@ -526,27 +526,33 @@
   }
 
   // ---- 실제 방송 기록 (GitHub Actions 가 live 브랜치에 몇 분마다 적는다: scripts/live_poll.py) ----
-  const AIR_URL = "https://raw.githubusercontent.com/dlfzpwnf/dlfzpwnf.github.io/live/";
+  const AIR_API = "https://api.github.com/repos/dlfzpwnf/dlfzpwnf.github.io/contents/";   // 1분 안에 새 내용. 시간당 60번 제한
+  const AIR_RAW = "https://raw.githubusercontent.com/dlfzpwnf/dlfzpwnf.github.io/live/";  // 제한에 걸렸을 때. 최대 5분 늦음
   const AIR_STALE = 90;                            // 확인이 이만큼(분) 끊기면 '방송 중'을 믿지 않는다
-  let air = null, airWeeks = {}, airSig = "";
+  let air = null, airWeeks = {}, airAsked = {}, airSig = "";
   const kstMs = (t) => Date.parse(t.slice(0, 10) + "T" + t.slice(11, 19) + "Z");   // 한국 시각 글자끼리만 비교
   const nowMs = () => Date.now() + 9 * 36e5;
   const airAge = () => Math.max(0, (nowMs() - kstMs(air.updated)) / 6e4);
   const onAir = () => (air && airAge() < AIR_STALE ? air.on : null);
   const hm = (t) => fmtTime(t.slice(11, 16));
   const lenText = (min) => (min >= 60 ? Math.floor(min / 60) + "시간" : "") + (min % 60 || min < 60 ? (min % 60) + "분" : "");
-  const airGet = (f) => fetch(AIR_URL + f, { cache: "no-cache" }).then((r) => { if (r.ok) return r.json(); if (r.status === 404) return null; throw new Error(r.status); });
+  const airRead = (r) => { if (r.ok) return r.json(); if (r.status === 404) return null; throw new Error(r.status); };
+  const airGet = (f) => fetch(`${AIR_API}${f}?ref=live`, { headers: { Accept: "application/vnd.github.raw+json" } }).then(airRead)
+    .catch(() => fetch(AIR_RAW + f, { cache: "no-cache" }).then(airRead));
   function loadAirWeek(start) {
-    if (start in airWeeks) return;
-    airWeeks[start] = {};
-    airGet(`weeks/${start}.json`).then((j) => { airWeeks[start] = j || {}; if (data) drawNow(); }).catch(() => { delete airWeeks[start]; });
+    if (airAsked[start]) return;
+    airAsked[start] = true;                        // 새로 받는 동안엔 받아 둔 기록을 그대로 보여준다
+    airGet(`weeks/${start}.json`).then((j) => { airWeeks[start] = j || {}; if (data) drawNow(); }).catch(() => { airAsked[start] = false; });
   }
   function refreshAir() {
     if (document.hidden) return;
     airGet("live.json").then((j) => {
-      if (!j) return;
+      if (!j || (air && j.updated < air.updated)) return;   // 늦은 사본이 새 내용을 덮지 않게
       const sig = JSON.stringify(Object.entries(j.on).map(([id, v]) => [id, v.s]));
-      if (air && sig !== airSig) airWeeks = {};    // 누가 켜거나 껐으면 기록도 다시 받는다
+      // 누가 켜거나 껐으면, 또는 받아 둔 기록이 지금 상태와 안 맞으면(늦은 사본) 기록도 다시 받는다
+      const open = Object.values(airWeeks).flatMap((w) => Object.entries(w).flatMap(([id, l]) => l.filter((x) => !x.e).map((x) => id + x.s)));
+      const now = Object.entries(j.on).map(([id, v]) => id + v.s);
+      if ((air && sig !== airSig) || open.some((k) => !now.includes(k)) || (Object.keys(airWeeks).length && now.some((k) => !open.includes(k)))) airAsked = {};
       air = j; airSig = sig;
       if (data) drawNow();
     }).catch(() => {});
