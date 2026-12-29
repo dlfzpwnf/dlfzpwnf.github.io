@@ -506,7 +506,8 @@
      "time": "18:00",
      "title": "무협 좀보이드",
      "sub": "w.가을노을 뀨쨩 달루나 사랑캔디",
-     "game": "좀보이드"
+     "game": "좀보이드",
+     "note": "X 공지: 일찍 15시 35분쯤 시작"
     },
     {
      "day": 2,
@@ -554,17 +555,19 @@
     {
      "day": 1,
      "kind": "live",
-     "time": "18:00",
+     "time": "19:00",
      "title": "포챔스 + Dumpster Gang",
      "sub": "w.서링, 세리카, 유세화",
-     "game": "포챔스 + Dumpster Gang"
+     "game": "포챔스 + Dumpster Gang",
+     "note": "X 공지: 병원 들렀다 와서 6시 → 7시로 늦춤"
     },
     {
      "day": 2,
      "kind": "live",
      "time": "18:00",
      "title": "포켓몬 레전드 아르세우스",
-     "game": "포켓몬 레전드 아르세우스"
+     "game": "포켓몬 레전드 아르세우스",
+     "note": "X 공지: 알바 면접으로 조금 늦을 수도 있음"
     },
     {
      "day": 3,
@@ -691,7 +694,8 @@
      "kind": "live",
      "time": "20:00",
      "title": "YARETA",
-     "game": "YARETA"
+     "game": "YARETA",
+     "note": "X 공지: 조금 일찍 19시쯤 시작"
     },
     {
      "day": 1,
