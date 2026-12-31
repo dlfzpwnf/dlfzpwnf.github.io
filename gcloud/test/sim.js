@@ -7,6 +7,7 @@ import { addDays, kst, monday } from "../merge.js";
 const MIN = 6e4, H = 36e5, ms = (s) => Date.parse(s.replace(" ", "T") + "+09:00");
 const T0 = ms("2026-12-31 20:00:00"), T1 = ms("2027-01-13 06:00:00");
 const N = 14;
+AbortSignal.timeout = () => undefined;   // 실험은 쉬지 않고 돌아 5초 타이머가 치워지지 않고 쌓인다 (메모리 부족)
 
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const res = (status, json, headers = {}) => new Response(json === undefined ? "" : JSON.stringify(json), { status, headers });

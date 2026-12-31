@@ -64,18 +64,18 @@ export function createRecorder({ fetch, now, bucket, prefix = "", start = START,
     const S = state?.json || { seen: {}, tick: null, members: null };
     const list = await members(S.members);
     S.members = list;
-    const on = {}, last = {}, failed = [];
+    const on = {}, last = {}, failed = [], why = [];
     await Promise.all(list.map(async ({ id, ch }) => {
       try {
         const c = (await twice(() => getJSON(STATUS(ch)))).content;
-        if (!c || (c.status !== "OPEN" && c.status !== "CLOSE")) throw new Error("shape");
+        if (!c || (c.status !== "OPEN" && c.status !== "CLOSE")) throw new Error("shape " + JSON.stringify(c).slice(0, 200));
         if (!c.openDate) return;                   // 방송한 적 없음
         const v = { s: c.openDate, e: null, title: c.liveTitle || "", cat: c.liveCategoryValue || "" };
         if (c.status === "OPEN") on[id] = v;
         else if (c.closeDate && c.closeDate >= c.openDate) v.e = c.closeDate;
         else return;                               // 꺼졌는데 종료 시각이 아직 없음 → 다음 확인 때
         last[id] = v;
-      } catch { failed.push(id); }
+      } catch (e) { failed.push(id); why.push(`${id}: ${e.message}`); }
     }));
     const t = kst(now());
     if (failed.length === list.length) throw new Error("chzzk unavailable");
@@ -112,7 +112,7 @@ export function createRecorder({ fetch, now, bucket, prefix = "", start = START,
     }
     saveError = storageErr ? saveError || t : null;
     body = { updated: t.replace(" ", "T") + "+09:00", on, last: keep, failed, weeks, tick: S.tick, saveError };
-    log({ severity: storageErr ? "ERROR" : failed.length ? "WARNING" : "INFO", message: `check on=${Object.keys(on).length} failed=${failed.length} wrote=${wrote}${storageErr ? " storage: " + storageErr.message : ""}`, scheduled, at: t });
+    log({ severity: storageErr ? "ERROR" : failed.length ? "WARNING" : "INFO", message: `check on=${Object.keys(on).length} failed=${failed.length} wrote=${wrote}${why.length ? " " + why.join(", ") : ""}${storageErr ? " storage: " + storageErr.message : ""}`, scheduled, at: t });
     return body;
   }
 

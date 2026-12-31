@@ -527,7 +527,7 @@
   }
 
   // ---- 지금 방송 중 · 실제 방송 기록 (구글 클라우드 창구: gcloud/ 폴더, README 참고) ----
-  const AIR_URL = "https://illusion-schedule-live-698514149341.us-central1.run.app/";
+  const AIR_URL = "https://illusion-schedule-live-698514149341.asia-northeast3.run.app/";
   const AIR_STALE = 10;                            // 확인이 이만큼(분) 끊기면 '방송 중'을 믿지 않는다
   let air = null, airWeeks = {}, airAsked = {};
   const kstMs = (t) => Date.parse(t.slice(0, 10) + "T" + t.slice(11, 19) + "Z");   // 한국 시각 글자끼리만 비교
