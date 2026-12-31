@@ -541,6 +541,8 @@ a { color: inherit; }
 .now-air b { color: #ff5264; }
 [data-theme="light"] .now-air b { color: #d11f34; }
 .now-air small { font-size: .85em; }
+.now-warn { white-space: nowrap; color: #ff9f43; }
+[data-theme="light"] .now-warn { color: #a85500; }
 @keyframes onair { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .air.on::after { animation: none; } }
 

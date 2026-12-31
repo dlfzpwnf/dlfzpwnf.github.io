@@ -512,6 +512,7 @@
     $("#now").innerHTML = idx >= 0 ? `지금 <b>${DAYS[idx]} ${fmtTime(now.hm)}</b> (한국 시간)` : `지금 ${now.date.replaceAll("-", ".")} ${fmtTime(now.hm)} (한국 시간)`;
     const n = onAir();
     if (n) $("#now").innerHTML += ` <span class="now-air">· 방송 중 <b>${Object.keys(n).length}명</b> <small>(${airAge() < 1 ? "방금" : Math.round(airAge()) + "분 전"} 확인)</small></span>`;
+    if (airStopped()) $("#now").innerHTML += ` <span class="now-warn">· 방송 기록 멈춤</span>`;
     if (idx < 0) return;
     const [lo, hi] = win;
     let h = now.h;
@@ -525,19 +526,21 @@
     });
   }
 
-  // ---- 지금 방송 중 · 실제 방송 기록 (Vercel 창구: vercel/ 폴더, README 참고) ----
-  const AIR_URL = "https://illusion-schedule-live.vercel.app/api/";
+  // ---- 지금 방송 중 · 실제 방송 기록 (구글 클라우드 창구: gcloud/ 폴더, README 참고) ----
+  const AIR_URL = "https://illusion-schedule-live-698514149341.us-central1.run.app/";
   const AIR_STALE = 10;                            // 확인이 이만큼(분) 끊기면 '방송 중'을 믿지 않는다
   let air = null, airWeeks = {}, airAsked = {};
   const kstMs = (t) => Date.parse(t.slice(0, 10) + "T" + t.slice(11, 19) + "Z");   // 한국 시각 글자끼리만 비교
   const nowMs = () => Date.now() + 9 * 36e5;
   const airAge = () => Math.max(0, (nowMs() - kstMs(air.updated)) / 6e4);
+  // 1분마다 도는 기록이 20분 넘게 끊겼거나 저장이 안 되면 알린다
+  const airStopped = () => air && (air.saveError || !air.tick || (nowMs() - kstMs(air.tick)) / 6e4 > 20);
   const onAir = () => (air && airAge() < AIR_STALE ? air.on : null);
   const hm = (t) => fmtTime(t.slice(11, 16));
   const lenText = (min) => (min >= 60 ? Math.floor(min / 60) + "시간" : "") + (min % 60 || min < 60 ? (min % 60) + "분" : "");
   const airGet = (f) => fetch(AIR_URL + f, { signal: AbortSignal.timeout(10000) }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
   function loadAirWeek(start) {
-    if (airAsked[start] || start < "2026-11-30") return;   // 그 전 주는 기록이 없다
+    if (airAsked[start] || start < "2026-12-28") return;   // 2027년 1월 1일부터 기록
     airAsked[start] = true;
     airGet(`week?start=${start}`).then((j) => { airWeeks[start] = j; if (data) drawNow(); }).catch(() => { airAsked[start] = false; });
   }

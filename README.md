@@ -11,9 +11,12 @@ https://dlfzpwnf.github.io
 - `WEEKLY_TASK.md`, `EXTRACT_RULES.md` — 매주 갱신 절차와 추출 규칙
 
 ## 방송 중 표시·실제 방송 길이
-Vercel 프로젝트 `illusion-schedule-live` (소스 `vercel/`) 가 맡는다. 시간표 자체와는 별개라 멈춰도 시간표는 그대로 나온다.
-- `/api/live`: 지금 방송 중인 멤버 + 멤버별 마지막 방송 + 이번 주·지난주 실제 방송 기록. 1분 동안 같은 답을 쓴다. 부를 때마다 바뀐 게 있으면 기록을 저장한다.
-- `/api/week?start=<월요일>`: 지난 주의 실제 방송 기록.
-- 아무도 안 볼 때를 위해 평균 30분 간격 예약(`vercel.json` crons 48개, 하나당 하루 한 번. 무료 요금제는 그 시간대 안 아무 때나 돈다)이 `/api/live` 를 부른다.
-- 저장 위치: Vercel Blob 비공개 저장소 `illusion-schedule-live` 의 `weeks/<월요일>.json`. 무료 한도(월 저장 2,000·읽기 10,000)를 넘으면 30일 막힌다.
-- 이 저장소와 자동 연결돼 있지 않으므로 `vercel/` 을 고치면 Vercel 에 다시 배포해야 한다.
+구글 클라우드 프로젝트 `ownwan-gemini` 의 Cloud Run 서비스 `illusion-schedule-live` (소스 `gcloud/`, us-central1) 가 맡는다. 시간표 자체와는 별개라 멈춰도 시간표는 그대로 나온다.
+- Cloud Scheduler `illusion-schedule-tick` 이 1분마다 `/tick` 을 불러 치지직에 14명 상태를 묻고, 바뀐 게 있으면 저장한다.
+- `/live`: 방송 중인 멤버 + 마지막 방송 + 이번 주·지난주 실제 기록. `/week?start=<월요일>`: 지난 주 기록.
+- 저장 위치: 비공개 버킷 `illusion-schedule-live-records` 의 `weeks/<월요일>.json`. 덮어쓴 옛 버전은 30일 보관.
+- 기록은 2027-01-01 0시(한국)부터. 그때 이미 켜져 있던 방송은 시작 시각까지 포함한다 (`recorder.js` 의 `START`).
+- 1분 실행이 20분 넘게 끊기거나 저장이 안 되면 사이트 위쪽에 "방송 기록 멈춤"이 뜬다. 원인은 Cloud Run 로그에서 `severity=ERROR` 로 찾는다.
+- 고친 뒤에는 `node gcloud/test/sim.js` (가상 실험) 를 통과시키고 `gcloud run deploy illusion-schedule-live --source gcloud --region us-central1 --project ownwan-gemini` 로 다시 올린다. 저장소 푸시만으로는 반영되지 않는다.
+- 이 PC 의 gcloud: `C:\Users\ODQ\google-cloud-sdk\lib\gcloud.py` 를 Python 3.13 으로 실행, 로그인 정보는 `CLOUDSDK_CONFIG=C:\Users\ODQ\.gcloud-illusion`.
+
